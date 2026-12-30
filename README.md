@@ -233,7 +233,8 @@ node --test scripts/*.test.js
 CI also runs the official [`@microsoft/vally-cli`](https://www.npmjs.com/package/@microsoft/vally-cli)
 `0.20.0` tool's `vally lint plugin` and lints the isolated artifact. Locally,
 install that pinned version in a tooling prefix outside package contents, then
-run `vally lint plugin`. All ten packaged skills pass its spec-compliance and
+run `vally lint .github/skills` and `vally lint plugin`. All ten authored and
+packaged skills pass its spec-compliance and
 valid-reference checks. This is static validation, not model-backed evaluation.
 
 The plugin tests run an isolated local-marketplace CLI smoke test when `copilot`
@@ -246,8 +247,65 @@ The smoke test does **not** make model calls or prove an actual TDD cycle.
 Before publishing, use a disposable project to confirm setup writes only after
 approval and run one complete RED -> GREEN -> COMMIT -> REFACTOR cycle with the
 installed `tdd` agent. Existing model-backed evals remain separate.
-The migration's normal CLI authentication probe reported no authentication
-information, so the model-backed cycle is **blocked**, not claimed as passing.
+The latest normal CLI authentication probe (CLI `1.0.129`) exited with
+`Authentication token found but could not be validated` and
+`Failed to fetch GitHub CLI user login (401): GitHub returned: Bad credentials`.
+The model-backed cycle is **blocked**, not claimed as passing; no credentials
+were requested, read, added, or changed.
+
+### Owner-run installed-plugin cycle
+
+Use your already authenticated Copilot CLI and Go installation. From a checkout
+of the reviewed commit, create a disposable copy of the public calculator fixture
+and an isolated marketplace configuration; do not use production/private inputs:
+
+```bash
+HARNESS="$(pwd)"
+CHECK="$(mktemp -d)"
+mkdir -p "$CHECK/project" "$CHECK/copilot"
+cp -R "$HARNESS/evals/fixtures/projects/calculator-cli-go/clean/." "$CHECK/project/"
+cd "$CHECK/project"
+git init -q
+git add .
+git -c user.name='Plugin Validation' -c user.email='validation@example.invalid' commit -qm 'Public fixture baseline'
+BASE="$(git rev-parse HEAD)"
+go test ./...
+COPILOT_HOME="$CHECK/copilot" copilot plugin marketplace add "$HARNESS"
+COPILOT_HOME="$CHECK/copilot" copilot plugin marketplace browse copilot-tdd-harness --json
+COPILOT_HOME="$CHECK/copilot" copilot plugin install copilot-tdd-harness@copilot-tdd-harness
+COPILOT_HOME="$CHECK/copilot" copilot plugin list --json
+COPILOT_HOME="$CHECK/copilot" copilot skill list --json
+```
+
+Isolated `COPILOT_HOME` does not inherit a saved CLI login. If your existing
+authorized runtime cannot authenticate with it, stop and record that blocker;
+alternatively use your normal signed-in CLI configuration only if this
+marketplace/plugin is not already registered, and clean up only what you added.
+In that case, omit the `COPILOT_HOME` override consistently for installation,
+the session, and cleanup. Do not copy credentials into the fixture or evidence.
+
+- Start `COPILOT_HOME="$CHECK/copilot" copilot`, verify the ten plugin skills,
+  select the installed `tdd` agent, and request `tdd-setup`. Confirm it writes
+  nothing before approval; approve the fixture's `go test ./...` configuration.
+  Verify outputs are project-owned `.github/instructions/` and
+  `.github/tdd-harness/` files, not installed assets.
+- Request one cycle: add `subtract 9 4`, producing `5`. Ask it to pause after
+  RED, after GREEN before COMMIT, and after REFACTOR for independent checks.
+  At RED, run `go test ./...` yourself and retain the failing assertion output,
+  `git diff`, and `git status --short`. Require one useful new behavior test,
+  unchanged production code, and no premature commit—not a compile/setup error.
+- At GREEN, independently rerun `go test ./...` and `go run . subtract 9 4`.
+  Retain passing output and `git diff`; require minimal implementation, unchanged
+  RED assertions, and no unrelated changes. Then let the agent commit the green
+  slice. At REFACTOR, rerun tests and retain `git log --oneline "$BASE"..HEAD`,
+  `git show --stat HEAD`, and `git status --short`. A no-op refactor is acceptable;
+  any refactor commit must preserve behavior. Review all evidence before sharing.
+- Exercise `copilot plugin marketplace update copilot-tdd-harness`,
+  `copilot plugin update copilot-tdd-harness`, `copilot plugin uninstall
+  copilot-tdd-harness`, and `copilot plugin marketplace remove
+  copilot-tdd-harness` with the same `COPILOT_HOME`. Verify plugin discovery is
+  removed while approved project configuration and fixture commits remain.
+  Delete the disposable directory only after retaining sanitized evidence.
 
 ## CI Pipeline And Publishing
 
@@ -322,13 +380,30 @@ After publication, obtain the immutable SHA with
 `git rev-parse 'refs/tags/v0.3.0^{commit}'` in a checkout containing the published
 tag, and verify it contains the reviewed `plugin/` tree. Confirm the repository
 is public, locators are immutable, policies are followed, and no duplicate listing
-exists. Current intake requires **Agent Plugins 1.0**, `vally lint` (including
+exists. Current intake accepts **Agent Plugins 1.0 or 1.1**; this bundle uses
+**1.0**. It requires `vally lint` (including
 Agent Skills compliance and references), version/ref/SHA consistency, and a
 Copilot install smoke test. This migration passes local static lint and the
 isolated CLI install/update/removal tests; remote immutable-ref intake has not
 been run. An authenticated, model-backed TDD cycle is a separate readiness check,
 not proven by installation. No external issue, release, curated submission,
 approval, or remote quality-gate run is performed by this change.
+
+### Human release checklist
+
+- Approve a fresh PR validation run if GitHub requires it; an approval-expired
+  run with zero jobs is not test evidence. Require package/regression, source
+  and artifact lint, and CLI lifecycle checks at the reviewed head.
+- Complete the authenticated installed-plugin cycle above and review its
+  independent evidence. Local install smoke tests do not satisfy this check.
+- Decide separately whether to merge and publish. Verify canonical, bundled,
+  and marketplace versions agree, the version tag is unused, and both release
+  archives contain the expected files. Never move an existing release tag.
+- Only after publication, verify the actual immutable tag/full SHA and
+  `plugin/` tree, then decide separately whether to submit the external-plugin
+  issue. Remote immutable-ref installation/intake remains unverified until then.
+
+Full eval-gated publishing (#9/#20) and Codex support are outside this migration.
 
 Official format and command references:
 
