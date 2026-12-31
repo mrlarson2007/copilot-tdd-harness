@@ -66,7 +66,9 @@ Get-ChildItem -Path $packageDir -Recurse -File |
     Where-Object {
         $relative = $_.FullName.Substring($packageDir.Length).TrimStart('\', '/')
         $relative -notmatch '^instructions[\\/]tdd-patterns\.instructions\.md$' -and
-            $relative -notmatch '^plugin[\\/]'
+            $relative -notmatch '^plugin[\\/]' -and
+            $relative -notmatch '^tdd-harness[\\/]' -and
+            $relative -ne 'workflows/main-evals-release.yml'
     } |
     Sort-Object FullName |
     ForEach-Object {

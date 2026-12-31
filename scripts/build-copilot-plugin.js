@@ -52,7 +52,9 @@ function validateManifest(plugin) {
 }
 
 function packageSkill(text) {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n[\s\S]*)$/);
+  const lineEnding = text.includes('\r\n') ? '\r\n' : '\n';
+  const normalized = text.replace(/\r\n?/g, '\n');
+  const match = normalized.match(/^---\n([\s\S]*?)\n---(\n[\s\S]*)$/);
   if (!match) throw new Error('Skill must have YAML frontmatter');
   const fields = match[1].match(/^[a-z][a-z-]*:[^\n]*(?:\n(?![a-z][a-z-]*:)[^\n]*)*/gm) || [];
   const standard = [];
@@ -70,7 +72,7 @@ function packageSkill(text) {
     if (existing >= 0) standard[existing] += `\n${metadata.join('\n')}`;
     else standard.push(`metadata:\n${metadata.join('\n')}`);
   }
-  return `---\n${standard.join('\n')}\n---${match[2]}`;
+  return `---\n${standard.join('\n')}\n---${match[2]}`.replace(/\n/g, lineEnding);
 }
 
 function validateSkills(skillRoot) {

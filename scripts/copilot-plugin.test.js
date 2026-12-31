@@ -17,13 +17,25 @@ function sourceFixture(t) {
   const source = path.join(directory, 'source');
   for (const entry of [
     'plugin.json', '.github/plugin/marketplace.json', '.github/skills',
-    'plugin', 'README.md', 'LICENSE',
+    'plugin', 'README.md', 'LICENSE', 'scripts/build-copilot-plugin.js',
   ]) {
     const destination = path.join(source, entry);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.cpSync(path.join(root, entry), destination, { recursive: true });
   }
   return { source, output: path.join(directory, 'package') };
+}
+
+function convertMarkdownLineEndings(directory, lineEnding) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      convertMarkdownLineEndings(file, lineEnding);
+    } else if (entry.name.endsWith('.md')) {
+      const contents = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+      fs.writeFileSync(file, contents.replace(/\n/g, lineEnding));
+    }
+  }
 }
 
 test('WhenMarketplaceIsRegistered_ShouldDiscoverOneCompleteVersionedTddPlugin', () => {
@@ -153,6 +165,53 @@ test('WhenCanonicalSkillsChange_ShouldRegenerateDeterministicallyWithoutChanging
   assert.deepEqual(fs.readFileSync(agent), originalAgent);
   assert.equal(fs.readFileSync(skill, 'utf8'), updated);
   assert.equal(validatePlugin(source).version, '0.3.0');
+});
+
+test('WhenSkillFrontmatterAndBodyUseCrLf_ShouldPreserveCrLfWhilePackagingMetadata', () => {
+  const { packageSkill } = require('./build-copilot-plugin');
+  const source = [
+    '---',
+    'name: tdd-red',
+    'description: Failing test guidance',
+    'category: testing',
+    '---',
+    '',
+    'Keep this body line ending.',
+    'And this one.',
+    '',
+  ].join('\r\n');
+
+  assert.equal(packageSkill(source), [
+    '---',
+    'name: tdd-red',
+    'description: Failing test guidance',
+    'metadata:',
+    '  category: "testing"',
+    '---',
+    '',
+    'Keep this body line ending.',
+    'And this one.',
+    '',
+  ].join('\r\n'));
+});
+
+test('WhenPluginCheckoutUsesCrLf_ShouldCheckAndRegenerateDeterministically', (t) => {
+  const { generatePlugin, validatePlugin } = require('./build-copilot-plugin');
+  const { source } = sourceFixture(t);
+  convertMarkdownLineEndings(path.join(source, '.github/skills'), '\r\n');
+  convertMarkdownLineEndings(path.join(source, 'plugin'), '\r\n');
+
+  assert.equal(validatePlugin(source).version, '0.3.0');
+  const generatedSkill = path.join(source, 'plugin/skills/tdd-red/SKILL.md');
+  const before = fs.readFileSync(generatedSkill);
+  generatePlugin(source);
+  assert.deepEqual(fs.readFileSync(generatedSkill), before);
+
+  const result = spawnSync(process.execPath, [
+    path.join(source, 'scripts/build-copilot-plugin.js'), '--check',
+  ], { cwd: path.dirname(source), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), '0.3.0');
 });
 
 test('WhenPluginSourcesAreInvalid_ShouldRejectIncompleteOrEscapingBundles', (t) => {
@@ -371,6 +430,8 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
     for (const [file, content] of [
       ['.github/plugin/marketplace.json', '{}'],
       ['.github/instructions/tdd-patterns.instructions.md', 'source-specific patterns'],
+      ['.github/tdd-harness/project-testing-patterns.md', 'source-only patterns'],
+      ['.github/workflows/main-evals-release.yml', 'repository-only workflow'],
       ['.github/skills/tdd-red/SKILL.md', 'bundled RED'],
       ['.github/skills/tdd-green/SKILL.md', 'bundled GREEN'],
     ]) {
@@ -381,12 +442,73 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
     const existing = path.join(target, '.github/skills/tdd-red/SKILL.md');
     fs.mkdirSync(path.dirname(existing), { recursive: true });
     fs.writeFileSync(existing, 'user RED');
+    const projectGuide = path.join(target, '.github/tdd-harness/project-testing-patterns.md');
+    fs.mkdirSync(path.dirname(projectGuide), { recursive: true });
+    fs.writeFileSync(projectGuide, 'target-owned patterns');
+    const unrelated = path.join(target, 'project.txt');
+    fs.writeFileSync(unrelated, 'unrelated project content');
     const result = spawnSync(command, [...args, scriptPath, target], { encoding: 'utf8' });
 
     assert.equal(result.status, 0, `${command}: ${result.stderr}`);
     assert.equal(fs.existsSync(path.join(target, '.github/plugin')), false, command);
     assert.equal(fs.existsSync(path.join(target, '.github/instructions/tdd-patterns.instructions.md')), false, command);
+    assert.equal(fs.existsSync(path.join(target, '.github/tdd-harness/project-testing-patterns.md')), true, command);
+    assert.equal(fs.readFileSync(projectGuide, 'utf8'), 'target-owned patterns', command);
+    assert.equal(fs.existsSync(path.join(target, '.github/workflows/main-evals-release.yml')), false, command);
+    assert.equal(fs.readFileSync(unrelated, 'utf8'), 'unrelated project content', command);
     assert.equal(fs.readFileSync(existing, 'utf8'), 'user RED', command);
     assert.equal(fs.readFileSync(path.join(target, '.github/skills/tdd-green/SKILL.md'), 'utf8'), 'bundled GREEN', command);
   }
+});
+
+test('WhenManualReleaseZipIsBuilt_ShouldOmitRepositoryAndProjectSpecificSetupFiles', (t) => {
+  const zipProbe = spawnSync('zip', ['-v'], { encoding: 'utf8' });
+  const unzipProbe = spawnSync('unzip', ['-v'], { encoding: 'utf8' });
+  if (zipProbe.error?.code === 'ENOENT' || unzipProbe.error?.code === 'ENOENT') {
+    return t.skip('zip and unzip are required to inspect the release archive');
+  }
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/main-evals-release.yml'), 'utf8');
+  const step = workflow.match(/      - name: Build release zip\n([\s\S]*?)(?=\n      - name:)/);
+  assert.ok(step);
+  const run = step[1].match(/        run: \|\n((?:          .*\n|\n)+)/);
+  assert.ok(run);
+  const script = run[1]
+    .replace(/^          /gm, '')
+    .replace('${{ steps.version.outputs.zip_name }}', 'manual-install.zip');
+  const directory = fs.mkdtempSync(path.join(scratch, 'copilot-release-zip-test-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  for (const file of [
+    '.github/plugin/marketplace.json',
+    '.github/instructions/tdd-patterns.instructions.md',
+    '.github/tdd-harness/project-testing-patterns.md',
+    '.github/workflows/main-evals-release.yml',
+    '.github/skills/tdd-red/SKILL.md',
+    'scripts/install-tdd-harness.ps1',
+    'scripts/install-tdd-harness.sh',
+    'scripts/run-evals.ps1',
+    'README.md',
+    'LICENSE',
+  ]) {
+    const target = path.join(directory, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, file);
+  }
+  const result = spawnSync('bash', ['-c', script], { cwd: directory, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const listing = spawnSync('unzip', ['-Z1', 'dist/manual-install.zip'], {
+    cwd: directory,
+    encoding: 'utf8',
+  });
+  assert.equal(listing.status, 0, listing.stderr);
+  const entries = listing.stdout.split('\n');
+  for (const excluded of [
+    '.github/plugin/marketplace.json',
+    '.github/instructions/tdd-patterns.instructions.md',
+    '.github/tdd-harness/project-testing-patterns.md',
+    '.github/workflows/main-evals-release.yml',
+  ]) {
+    assert.ok(!entries.includes(excluded), `release ZIP unexpectedly includes ${excluded}`);
+  }
+  assert.ok(entries.includes('.github/skills/tdd-red/SKILL.md'));
+  assert.ok(entries.includes('scripts/install-tdd-harness.sh'));
 });

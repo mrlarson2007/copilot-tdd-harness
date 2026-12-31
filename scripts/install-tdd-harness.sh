@@ -63,6 +63,8 @@ while IFS= read -r -d '' src_file; do
 done < <(find "${PACKAGE_DIR}" -type f \
     ! -path "${PACKAGE_DIR}/instructions/tdd-patterns.instructions.md" \
     ! -path "${PACKAGE_DIR}/plugin/*" \
+    ! -path "${PACKAGE_DIR}/tdd-harness/*" \
+    ! -path "${PACKAGE_DIR}/workflows/main-evals-release.yml" \
     -print0)
 
 for rel in "${obsolete_files[@]}"; do

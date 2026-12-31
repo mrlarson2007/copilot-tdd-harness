@@ -131,7 +131,14 @@ jobs:
             scripts/install-tdd-harness.sh \
             scripts/run-evals.ps1 \
             README.md \
-            LICENSE
+            LICENSE \
+            -x \
+            '.github/plugin/*' \
+            '.github/plugin/**' \
+            '.github/instructions/tdd-patterns.instructions.md' \
+            '.github/tdd-harness/*' \
+            '.github/tdd-harness/**' \
+            '.github/workflows/main-evals-release.yml'
 
       - name: Create release and upload zip
         if: steps.version.outputs.publish == 'true'
