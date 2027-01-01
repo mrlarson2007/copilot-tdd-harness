@@ -66,10 +66,10 @@ test('WhenMarketplaceIsRegistered_ShouldDiscoverOneCompleteVersionedTddPlugin', 
   for (const name of skills) {
     const skill = fs.readFileSync(path.join(root, 'plugin/skills', name, 'SKILL.md'), 'utf8');
     assert.match(skill, new RegExp(`^---\\r?\\nname: ${name}\\r?\\n`), name);
-    assert.match(skill, /\ndescription: [>|]?\n? +\S/, name);
+    assert.match(skill, /\r?\ndescription: [>|]?(?:\r?\n)? +\S/, name);
     const header = skill.split('---')[1];
     assert.doesNotMatch(header, /^(?:title|role|contracts|related_agents|user-invocable):/m);
-    assert.match(header, /^metadata:\n/m);
+    assert.match(header, /^metadata:\r?\n/m);
     const authored = fs.readFileSync(path.join(root, '.github/skills', name, 'SKILL.md'), 'utf8');
     const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---/, '');
     assert.equal(body(skill), body(authored), 'packaging must preserve all behavioral instructions');
@@ -225,7 +225,7 @@ test('WhenPluginSourcesAreInvalid_ShouldRejectIncompleteOrEscapingBundles', (t) 
   const cases = [
     ['missing skill name', (source) => {
       const file = path.join(source, '.github/skills/tdd-red/SKILL.md');
-      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('name: tdd-red\n', ''));
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^name: tdd-red\r?\n/m, ''));
     }, /Skill name must match/],
     ['missing asset', (source) => {
       fs.unlinkSync(path.join(source, '.github/skills/tdd-red/assets/project-testing-patterns.md'));
@@ -384,7 +384,7 @@ test('WhenMarketplacePluginIsUpdatedAndRemoved_ShouldPreserveProjectConfiguratio
 });
 
 test('WhenReleaseRuns_ShouldValidatePullRequestsAndPublishOnlyTheDeclaredVersion', (t) => {
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/main-evals-release.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/main-evals-release.yml'), 'utf8').replace(/\r\n/g, '\n');
   assert.match(workflow, /\n  pull_request:\n/);
   assert.match(workflow, /needs: validate/);
   assert.match(workflow, /if: github\.event_name != 'pull_request'/);
@@ -473,7 +473,7 @@ test('WhenManualReleaseZipIsBuilt_ShouldOmitRepositoryAndProjectSpecificSetupFil
   if (zipProbe.error?.code === 'ENOENT' || unzipProbe.error?.code === 'ENOENT') {
     return t.skip('zip and unzip are required to inspect the release archive');
   }
-  const workflow = fs.readFileSync(path.join(root, '.github/workflows/main-evals-release.yml'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/main-evals-release.yml'), 'utf8').replace(/\r\n/g, '\n');
   const step = workflow.match(/      - name: Build release zip\n([\s\S]*?)(?=\n      - name:)/);
   assert.ok(step);
   const run = step[1].match(/        run: \|\n((?:          .*\n|\n)+)/);

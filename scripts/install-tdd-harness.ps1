@@ -68,7 +68,7 @@ Get-ChildItem -Path $packageDir -Recurse -File |
         $relative -notmatch '^instructions[\\/]tdd-patterns\.instructions\.md$' -and
             $relative -notmatch '^plugin[\\/]' -and
             $relative -notmatch '^tdd-harness[\\/]' -and
-            $relative -ne 'workflows/main-evals-release.yml'
+            $relative -notmatch '^workflows[\\/]main-evals-release\.yml$'
     } |
     Sort-Object FullName |
     ForEach-Object {
