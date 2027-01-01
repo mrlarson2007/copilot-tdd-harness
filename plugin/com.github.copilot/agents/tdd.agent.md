@@ -17,7 +17,9 @@ Resolve bundled files relative to the loaded skill's directory.
    question and wait if scope is ambiguous.
 2. Read the working project's `.github/instructions/tdd-patterns.instructions.md`.
    If configuration is missing, use `tdd-setup` and obtain confirmation before
-   writing project configuration.
+   writing project configuration. Project-specific test naming and test-runner
+   conventions take precedence over conflicting bundled workflow rules; for
+   example, Go test names must retain the required `Test` prefix.
 3. Execute one cycle through `tdd-cycle-runner`, loading `tdd-red`, `tdd-green`,
    `tdd-test-run`, `tdd-commit`, and `tdd-refactor` as needed in this agent.
    No separate phase agents are required.

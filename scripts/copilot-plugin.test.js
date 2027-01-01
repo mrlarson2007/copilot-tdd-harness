@@ -104,6 +104,12 @@ test('WhenSkillsAreCachedOutsideProject_ShouldKeepBundledAssetsReadOnlyAndProjec
   assert.ok(!cycle.includes('related_agents:'));
 });
 
+test('WhenProjectTestConventionsConflict_ShouldPreferProjectNamingAndRunnerRules', () => {
+  const agent = fs.readFileSync(path.join(root, 'plugin/com.github.copilot/agents/tdd.agent.md'), 'utf8');
+  assert.match(agent, /Project-specific test naming and test-runner\s+conventions take precedence over conflicting bundled workflow rules/);
+  assert.match(agent, /Go test names must retain the required `Test` prefix/);
+});
+
 test('WhenPluginIsBuiltOutsideRepository_ShouldContainOnlyInstallableComponentsAndBundledAssets', (t) => {
   const directory = fs.mkdtempSync(path.join(scratch, 'copilot-plugin-test-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
