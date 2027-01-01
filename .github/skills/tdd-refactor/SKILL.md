@@ -22,7 +22,8 @@ contracts:
 - Committed baseline
 - Readability goals
 - Project refactor patterns from `.github/instructions/tdd-patterns.instructions.md`
-- Smell checklist at `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
+- Project refactor style guide at `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
+- Smell checklist at `.github/skills/tdd-refactor/assets/code-smell-checklist.md`
 
 ## Outputs
 - Refactor diff
@@ -31,7 +32,7 @@ contracts:
   refactoring, or explaining why no change would help
 
 ## Steps
-1. Load the smell checklist and `.github/skills/tdd-refactor/assets/surrounding-code-review.md`.
+1. Load the project refactor style guide, smell checklist and `.github/skills/tdd-refactor/assets/surrounding-code-review.md`.
 2. Inspect the GREEN commit's changes to production code and tests in
    `files_in_scope`. Read adjacent code for context. Follow project conventions.
 3. For each candidate, identify what makes the code harder to read or change.

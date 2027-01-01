@@ -73,7 +73,7 @@ Minimal GREEN examples:
 - No behavior changes, no new features.
 - If behavior changes are needed, start a new RED cycle.
 - Always review the changed production code and tests after the GREEN commit.
-  Use the smell checklist in `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`.
+  Use the smell checklist in `.github/skills/tdd-refactor/assets/code-smell-checklist.md`.
 - If a smell reveals a concrete local improvement, apply the smallest matching
   refactoring before the next RED. Otherwise explain briefly why the code
   should stay as written and skip the edit and extra commit.
