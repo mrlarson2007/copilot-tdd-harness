@@ -13,9 +13,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $scriptDir  = Split-Path -Parent $MyInvocation.MyCommand.Path
-$harnessDir = (Resolve-Path (Join-Path $scriptDir "..")).Path
+$harnessDir = (Resolve-Path -LiteralPath (Join-Path $scriptDir "..")).Path
 $packageDir = Join-Path $harnessDir ".github"
-$targetDir  = (Resolve-Path $TargetDir).Path
+$targetDir  = (Resolve-Path -LiteralPath $TargetDir).Path
 
 $installed = 0
 $skipped   = 0
@@ -37,15 +37,15 @@ $obsoleteFiles = @(
 
 function Install-File {
     param([string]$Src, [string]$Dst)
-    if (Test-Path $Dst) {
+    if (Test-Path -LiteralPath $Dst) {
         Write-Host "SKIP: $Dst — already exists, merge manually"
         $script:skipped++
     } else {
         $dstDir = Split-Path -Parent $Dst
-        if (-not (Test-Path $dstDir)) {
+        if (-not (Test-Path -LiteralPath $dstDir)) {
             New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
         }
-        Copy-Item -Path $Src -Destination $Dst
+        Copy-Item -LiteralPath $Src -Destination $Dst
         Write-Host "INSTALL: $Dst"
         $script:installed++
     }
@@ -55,14 +55,14 @@ function Report-ObsoleteFile {
     param([string]$RelativePath)
 
     $dst = Join-Path $targetDir $RelativePath
-    if (Test-Path $dst) {
+    if (Test-Path -LiteralPath $dst) {
         Write-Host "REMOVE: $dst — obsolete in the single-agent TDD harness"
         $script:obsolete++
     }
 }
 
 # Install packaged .github files, excluding project-specific setup files
-Get-ChildItem -Path $packageDir -Recurse -File |
+Get-ChildItem -LiteralPath $packageDir -Recurse -File |
     Where-Object {
         $relative = $_.FullName.Substring($packageDir.Length).TrimStart('\', '/')
         $relative -notmatch '^instructions[\\/]tdd-patterns\.instructions\.md$' -and

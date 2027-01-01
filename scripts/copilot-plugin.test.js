@@ -143,6 +143,21 @@ test('WhenPluginIsBuiltOutsideRepository_ShouldContainOnlyInstallableComponentsA
   assert.equal(isolated.status, 0, isolated.stderr);
 });
 
+test('WhenBuiltBundleHasNoLicense_ShouldRejectStandaloneValidation', (t) => {
+  const { buildPlugin, validateBundle } = require('./build-copilot-plugin');
+  const directory = fs.mkdtempSync(path.join(scratch, 'copilot-bundle-license-test-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const output = path.join(directory, 'package');
+  buildPlugin(output);
+  fs.rmSync(path.join(output, 'LICENSE'));
+  assert.throws(() => validateBundle(output), /Missing redistribution license/);
+  const result = spawnSync(process.execPath, [
+    path.join(root, 'scripts/build-copilot-plugin.js'), `--check-bundle=${output}`,
+  ], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Missing redistribution license/);
+});
+
 test('WhenMarketplaceVersionDiffers_ShouldRejectBuildBeforeCreatingOutput', (t) => {
   const { buildPlugin } = require('./build-copilot-plugin');
   const { source, output } = sourceFixture(t);
@@ -428,8 +443,8 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
     if (probe.error?.code === 'ENOENT') continue;
     const directory = fs.mkdtempSync(path.join(scratch, 'copilot-manual-install-test-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-    const source = path.join(directory, 'source');
-    const target = path.join(directory, 'target');
+    const source = path.join(directory, 'source[fixture]');
+    const target = path.join(directory, 'target[fixture]');
     const scriptPath = path.join(source, 'scripts', script);
     fs.mkdirSync(path.dirname(scriptPath), { recursive: true });
     fs.copyFileSync(path.join(root, 'scripts', script), scriptPath);
@@ -437,6 +452,7 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
       ['.github/plugin/marketplace.json', '{}'],
       ['.github/instructions/tdd-patterns.instructions.md', 'source-specific patterns'],
       ['.github/tdd-harness/project-testing-patterns.md', 'source-only patterns'],
+      ['.github/tdd-harness/project-code-style-patterns.md', 'source-only code patterns'],
       ['.github/workflows/main-evals-release.yml', 'repository-only workflow'],
       ['.github/skills/tdd-red/SKILL.md', 'bundled RED'],
       ['.github/skills/tdd-green/SKILL.md', 'bundled GREEN'],
@@ -460,6 +476,7 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
     assert.equal(fs.existsSync(path.join(target, '.github/instructions/tdd-patterns.instructions.md')), false, command);
     assert.equal(fs.existsSync(path.join(target, '.github/tdd-harness/project-testing-patterns.md')), true, command);
     assert.equal(fs.readFileSync(projectGuide, 'utf8'), 'target-owned patterns', command);
+    assert.equal(fs.existsSync(path.join(target, '.github/tdd-harness/project-code-style-patterns.md')), false, command);
     assert.equal(fs.existsSync(path.join(target, '.github/workflows/main-evals-release.yml')), false, command);
     assert.equal(fs.readFileSync(unrelated, 'utf8'), 'unrelated project content', command);
     assert.equal(fs.readFileSync(existing, 'utf8'), 'user RED', command);

@@ -133,6 +133,7 @@ function expectedGenerated(root) {
 function validateBundle(directory) {
   const entries = files(directory);
   validateManifest(readJson(path.join(directory, 'plugin.json')));
+  if (!entries.includes('LICENSE')) throw new Error('Missing redistribution license');
   if (!entries.includes(AGENT)) throw new Error('Missing Copilot tdd agent');
   if (entries.some((entry) => !['plugin.json', 'LICENSE', AGENT].includes(entry) && !entry.startsWith('skills/'))) {
     throw new Error('Unexpected packaged component');
