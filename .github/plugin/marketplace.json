@@ -1,10 +1,10 @@
 {
   "name": "copilot-tdd-harness",
   "owner": {
-    "name": "mrlarson2007"
+    "name": "Michael Larson"
   },
   "metadata": {
-    "description": "The opt-in Copilot TDD harness marketplace."
+    "description": "An opt-in TDD workflow harness that captures project conventions and guides verified Red → Green → Commit → Refactor cycles."
   },
   "plugins": [
     {
