@@ -72,16 +72,11 @@ Minimal GREEN examples:
 - VERIFY after refactoring through `tdd-test-run` before claiming behavior is preserved.
 - No behavior changes, no new features.
 - If behavior changes are needed, start a new RED cycle.
-- REFACTOR is optional and only starts after the GREEN behavior commit is done.
-- After every GREEN commit, explicitly check whether the new passing slice created
-  obvious duplication, brittle setup, or a misleading fake in either tests or
-  production code.
-- When that check finds a local design improvement that can be made without
-  changing behavior, perform a REFACTOR step before the next RED cycle instead
-  of continuing to stack more cases on top of the duplication.
-- Typical REFACTOR examples include consolidating repeated tests into a Theory
-  with inline data, extracting a small lookup or loop from repeated conditionals,
-  and renaming helpers or variables to match the protected behavior more clearly.
+- Always review the changed production code and tests after the GREEN commit.
+  Use the smell checklist in `.github/skills/tdd-refactor/assets/code-smell-checklist.md`.
+- If a smell reveals a concrete local improvement, apply the smallest matching
+  refactoring before the next RED. Otherwise explain briefly why the code
+  should stay as written and skip the edit and extra commit.
 - **If you made any changes during REFACTOR, you must commit them before starting
   the next RED cycle.** Use a commit message that describes the design improvement
   (e.g. `refactor: extract helper`, `style: rename for clarity`).
@@ -97,8 +92,8 @@ Minimal GREEN examples:
 - If VERIFY failed, did I revert only the current step's in-scope changes?
 - Are all tests passing before refactor/commit transitions?
 - **Did I commit immediately after GREEN? (mandatory — not optional)**
-- **After the GREEN commit, did I explicitly evaluate whether a REFACTOR is now
-  warranted because of duplication or a temporary fake?**
+- **After the GREEN commit, did I check the changed code and tests for smells
+  and explain the refactoring or the decision to leave the code alone?**
 - **If I refactored, did I commit the refactoring before starting the next RED?**
 
 ## Required Handoff Context
