@@ -22,25 +22,31 @@ contracts:
 - Committed baseline
 - Readability goals
 - Project refactor patterns from `.github/instructions/tdd-patterns.instructions.md`
-- Canonical REFACTOR style guide placeholder at `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
+- Smell checklist at `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
 
 ## Outputs
 - Refactor diff
 - Test pass evidence
-- Helper/builder notes
+- Brief decision in `cycle_result.notes` naming the smell, evidence and chosen
+  refactoring, or explaining why no change would help
 
 ## Steps
-1. Load `.github/skills/tdd-refactor/assets/project-refactor-patterns.md` first, then load core asset files for refactor patterns, anti-patterns, and test readability
-2. Inspect surrounding code around each in-scope change before refactoring
-3. Refactor code and tests as needed
-4. Use `tdd-test-run` with a `test_run_request` contract whose expected result is
-  a passing validation for the touched slice, then the broader suite required
-  by project policy
-5. If the observed result does not match the expected REFACTOR outcome, revert
-  only the scoped refactor changes and return to the pre-refactor baseline
-6. Return contract output
+1. Load the smell checklist and `.github/skills/tdd-refactor/assets/surrounding-code-review.md`.
+2. Inspect the GREEN commit's changes to production code and tests in
+   `files_in_scope`. Read adjacent code for context. Follow project conventions.
+3. For each candidate, identify what makes the code harder to read or change.
+   If none warrants an edit, return `cycle_result` with `files_changed: []`
+   and a short reason in `notes`. Leave `tests_pass_output` empty if no tests
+   ran in this phase. Make no extra commit.
+4. Apply the smallest matching refactoring. After each edit, use `tdd-test-run`
+   with a `test_run_request` expecting the affected tests to pass. Verify the
+   broader suite required by project policy before committing.
+5. On a mismatch, stop and follow `tdd-test-run` to revert only the scoped
+   refactor changes. Escalate the failure without committing.
+6. Commit verified refactoring changes separately and return `cycle_result`
+   with the changed files, test output and decision.
 
 ## Completion Checks
 - All behavior preserved
-- Code and tests are more readable/maintainable
+- Any edits make the protected behavior easier to read or maintain
 - Helpers/builders introduced only when justified
