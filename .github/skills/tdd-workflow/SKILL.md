@@ -1,14 +1,20 @@
 ---
+name: tdd-workflow
 title: TDD Workflow Skill
 description: >
-  Enforces a strict Red-Green-Refactor-Commit TDD workflow. Use when making
-  any code changes or adding behavior. Guides the RED→GREEN→COMMIT→REFACTOR
+  Opt-in strict TDD workflow. Use when the user explicitly requests TDD
+  or selects the tdd agent. Guides the RED→GREEN→COMMIT→REFACTOR
   cycle with one-test-per-cycle discipline, edge-case-first ordering, minimal
   green implementations, and explicit verification checkpoints.
 user-invocable: true
 ---
 
-Use this skill when implementing or changing behavior via strict TDD.
+Only activate when the user explicitly requests TDD or selects the `tdd` agent.
+Installing this skill alone must not change the default coding workflow.
+
+Load installed skills by name or resolve sibling `../<skill-name>/SKILL.md`
+paths relative to this SKILL.md, not the working repository. Treat bundled
+assets as read-only. Keep project-specific configuration in the working project.
 
 This skill assumes a concrete target behavior has already been chosen by the
 user or by `tdd-planning`. It governs execution discipline; it does not decide
@@ -73,7 +79,8 @@ Minimal GREEN examples:
 - No behavior changes, no new features.
 - If behavior changes are needed, start a new RED cycle.
 - Always review the changed production code and tests after the GREEN commit.
-  Use the smell checklist in `.github/skills/tdd-refactor/assets/code-smell-checklist.md`.
+  Use the smell checklist at `../tdd-refactor/assets/code-smell-checklist.md`,
+  relative to this SKILL.md.
 - If a smell reveals a concrete local improvement, apply the smallest matching
   refactoring before the next RED. Otherwise explain briefly why the code
   should stay as written and skip the edit and extra commit.

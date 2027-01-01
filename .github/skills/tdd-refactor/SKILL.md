@@ -1,4 +1,5 @@
 ---
+name: tdd-refactor
 title: TDD Refactor Phase Skill
 description: |
   Guides the improvement of code and tests after green. Enforces behavior preservation, readability, and helper/builder introduction. Loads detailed rules from asset files.
@@ -22,8 +23,14 @@ contracts:
 - Committed baseline
 - Readability goals
 - Project refactor patterns from `.github/instructions/tdd-patterns.instructions.md`
-- Project refactor style guide at `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
-- Smell checklist at `.github/skills/tdd-refactor/assets/code-smell-checklist.md`
+- Project REFACTOR style guide at `.github/tdd-harness/project-refactor-patterns.md`
+- Smell checklist at `./assets/code-smell-checklist.md`
+
+Resolve bundled paths relative to this SKILL.md, not the working directory.
+Read the project style guide first. For manual-install compatibility, fall back
+to the working project's `.github/skills/tdd-refactor/assets/project-refactor-patterns.md`
+if present, then to the bundled `./assets/project-refactor-patterns.md`.
+Never write to the bundled fallback.
 
 ## Outputs
 - Refactor diff
@@ -32,7 +39,8 @@ contracts:
   refactoring, or explaining why no change would help
 
 ## Steps
-1. Load the project refactor style guide, smell checklist and `.github/skills/tdd-refactor/assets/surrounding-code-review.md`.
+1. Load the project refactor style guide using the precedence above, the bundled
+   `./assets/code-smell-checklist.md`, and `./assets/surrounding-code-review.md`.
 2. Inspect the GREEN commit's changes to production code and tests in
    `files_in_scope`. Read adjacent code for context. Follow project conventions.
 3. For each candidate, identify what makes the code harder to read or change.

@@ -57,11 +57,14 @@ report_obsolete_file() {
 
 # Install packaged .github files, excluding project-specific setup files
 while IFS= read -r -d '' src_file; do
-    rel_path="${src_file#${PACKAGE_DIR}/}"
+    rel_path="${src_file#./}"
     dst_file="${TARGET_DIR}/.github/${rel_path}"
-    install_file "$src_file" "$dst_file"
-done < <(find "${PACKAGE_DIR}" -type f \
-    ! -path "${PACKAGE_DIR}/instructions/tdd-patterns.instructions.md" \
+    install_file "${PACKAGE_DIR}/${rel_path}" "$dst_file"
+done < <(cd "${PACKAGE_DIR}" && find . -type f \
+    ! -path "./instructions/tdd-patterns.instructions.md" \
+    ! -path "./plugin/*" \
+    ! -path "./tdd-harness/*" \
+    ! -path "./workflows/main-evals-release.yml" \
     -print0)
 
 for rel in "${obsolete_files[@]}"; do
