@@ -190,13 +190,13 @@ jobs:
             ${{ runner.temp }}/jev-pages/jev.html
             ${{ runner.temp }}/jev-pages/promptfoo.html
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   publish:
     # Do not overlap with a static-only deployment that retains the last report.
     concurrency:
       group: tdd-project-pages-deployment
-      cancel-in-progress: false
+      queue: max
     needs: report
     if: >-
       needs.report.result == 'success' &&

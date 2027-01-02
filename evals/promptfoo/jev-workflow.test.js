@@ -153,16 +153,35 @@ test('WhenPublishingPages_ShouldIsolateSanitizedReportsAndDeployOnlySuccessfulTr
 	assert.match(report, /uses: actions\/download-artifact@[0-9a-f]{40}/);
 	assert.match(report, /name: jev-scores\n          path: \$\{\{ runner.temp \}\}\/jev-scores/);
 	assert.ok(report.includes('node "$GITHUB_WORKSPACE/evals/promptfoo/jev-pages.js" "$RUNNER_TEMP/jev-scores/promptfoo-jev-recorded.json" "$RUNNER_TEMP/jev-pages"'));
-	assert.match(report, /uses: actions\/upload-pages-artifact@[0-9a-f]{40}/);
-	assert.match(report, /path: \$\{\{ runner.temp \}\}\/jev-pages/);
-	assert.doesNotMatch(report, /pages: write|id-token: write/);
-	assert.match(publish, /permissions:\n      pages: write\n      id-token: write/);
+	assert.match(report, /uses: actions\/upload-artifact@[0-9a-f]{40}/);
+	assert.match(report, /name: jev-public-reports\n          path: \|\n            \$\{\{ runner.temp \}\}\/jev-pages\/jev.html\n            \$\{\{ runner.temp \}\}\/jev-pages\/promptfoo.html\n          if-no-files-found: error\n          retention-days: 7/);
+	assert.doesNotMatch(report, /pages: write|id-token: write|upload-pages-artifact|build-project-pages\.py/);
+	assert.match(publish, /permissions:\n      contents: read\n      pages: write\n      id-token: write/);
 	assert.match(publish, /environment:\n      name: github-pages\n      url: \$\{\{ steps.deployment.outputs.page_url \}\}/);
+	assert.match(publish, /uses: actions\/checkout@[0-9a-f]{40}[^\n]*\n        with:\n          ref: \$\{\{ github.event.repository.default_branch \}\}\n          persist-credentials: false/);
+	assert.match(publish, /uses: actions\/download-artifact@[0-9a-f]{40}[^\n]*\n        with:\n          name: jev-public-reports\n          path: \$\{\{ runner.temp \}\}\/jev-pages/);
+	assert.ok(publish.includes('python3 "$GITHUB_WORKSPACE/scripts/build-project-pages.py" --jev-dir "$RUNNER_TEMP/jev-pages" --output "$RUNNER_TEMP/project-pages"'));
+	assert.match(publish, /uses: actions\/upload-pages-artifact@[0-9a-f]{40}[^\n]*\n        with:\n          path: \$\{\{ runner.temp \}\}\/project-pages/);
+	const steps = ['Checkout current approved site source', 'Download sanitized report sources only', 'Assemble current dashboard and fresh sanitized reports', 'Upload sanitized Pages site only', 'Deploy evaluation reports'];
+	for (let i = 1; i < steps.length; i++) {
+		assert.ok(publish.indexOf(steps[i-1]) >= 0 && publish.indexOf(steps[i]) > publish.indexOf(steps[i-1]), steps[i]);
+	}
 	assert.match(publish, /id: deployment\n        uses: actions\/deploy-pages@[0-9a-f]{40}/);
-	assert.doesNotMatch(publish, /actions\/checkout|download-artifact|jev-evidence|jev-scores/);
+	assert.doesNotMatch(publish, /jev-evidence|jev-scores|promptfoo-jev-recorded\.json/);
 	assert.match(publish, /PAGE_URL: \$\{\{ steps.deployment.outputs.page_url \}\}/);
-	for (const link of ['Latest evaluation results', 'jev.html', 'promptfoo.html']) {
-		assert.ok(publish.includes(link), `Summary links to ${link}`);
+	for (const link of ['Project overview', 'TDD evaluation overview', 'Standalone code-smell comparisons', 'jev.html', 'promptfoo.html']) {
+		assert.ok(publish.includes(link), 'Summary links to ' + link);
 	}
 	assert.match(publish, />> "\$GITHUB_STEP_SUMMARY"/);
+});
+
+test('WhenDeploymentsOverlap_ShouldQueueBothPublishersWithoutReplacingPendingEvaluations', () => {
+	const jev = fs.readFileSync(path.join(__dirname, '../../.github/workflows/jev-live-eval.yml'), 'utf8');
+	const website = fs.readFileSync(path.join(__dirname, '../../.github/workflows/project-pages.yml'), 'utf8');
+	const publish = jev.slice(jev.indexOf('\n  publish:\n'));
+	assert.match(publish, /^    concurrency:\n      group: tdd-project-pages-deployment\n      queue: max$/m);
+	assert.match(website, /^concurrency:\n  group: .*tdd-project-pages-deployment.*\n  queue: max$/m);
+	assert.doesNotMatch(publish, /cancel-in-progress:\s*true/);
+	assert.doesNotMatch(website, /cancel-in-progress:\s*true/);
+	assert.match(website, /run: node --test evals\/promptfoo\/jev-workflow\.test\.js evals\/promptfoo\/jev-pages\.test\.js/);
 });

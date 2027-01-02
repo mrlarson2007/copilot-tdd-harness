@@ -35,7 +35,8 @@ public sanitized source from the same Pages host, validates its markup and
 matching run metadata, then safely serializes the allowlisted markup and adds the dashboard. It fails closed if the report
 cannot be safely retained. Future complete Jev runs generate fresh evidence
 pages and assemble the same dashboard alongside them. Both publish paths use a
-shared deployment concurrency group and check out the current default-branch site
+shared deployment concurrency group with a queue of up to 100 pending deployments
+(and a seven-day sanitized Jev artifact for recovery). They check out the current default-branch site
 source under that lock; the original evaluated revision stays in report metadata.
 This prevents a long-running evaluation from reverting newer dashboard content; no model or judge is called by the
 static-only workflow.

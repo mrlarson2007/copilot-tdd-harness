@@ -367,9 +367,9 @@ for local previews and aggregate data updates.
 
 After a complete, successful default-branch **Jev Live Evaluation**, the
 `report` job still downloads only that run's scoring artifact. The existing
-strict projector emits sanitized HTML; the project site builder then assembles
-a styled complete website from the canonical public aggregate data and the
-fresh projected Jev pages. Run metadata (timestamp, evaluated commit, originating
+strict projector emits two sanitized HTML files and retains them as a seven-day
+artifact. The queued publisher checks out the current default-branch site source
+and assembles the complete website from the public aggregates and those reports. Run metadata (timestamp, evaluated commit, originating
 Actions run) stays visible on each report. Incomplete runs cannot replace the
 last successful deployment.
 
@@ -377,7 +377,9 @@ The independent **Public Evaluation Website** workflow updates the site's
 presentation and public aggregate files from the default branch, retaining the
 latest already public Jev and Promptfoo source. It does not run Copilot, call the
 judge, or require their secrets. Both publication paths target the same Pages
-environment, and pull requests generate preview artifacts without deployment.
+environment and share a publication queue (up to 100 pending runs) so later static
+updates do not replace a waiting evaluation publisher. Pull requests generate
+preview artifacts without deployment.
 
 **One-time setup:** in **Settings → Pages → Build and deployment**, select
 **GitHub Actions** as the source. Restrict the `github-pages` environment to the

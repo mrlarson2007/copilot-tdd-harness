@@ -11,6 +11,9 @@ on:
       - 'scripts/check-project-pages-browser.js'
       - '.github/workflows/project-pages.yml'
       - '.github/workflows/jev-live-eval.yml'
+      - 'evals/promptfoo/jev-workflow.test.js'
+      - 'evals/promptfoo/jev-pages.js'
+      - 'evals/promptfoo/jev-pages.test.js'
   push:
     branches: [master, main]
     paths:
@@ -21,6 +24,9 @@ on:
       - 'scripts/check-project-pages-browser.js'
       - '.github/workflows/project-pages.yml'
       - '.github/workflows/jev-live-eval.yml'
+      - 'evals/promptfoo/jev-workflow.test.js'
+      - 'evals/promptfoo/jev-pages.js'
+      - 'evals/promptfoo/jev-pages.test.js'
   workflow_dispatch:
 
 permissions:
@@ -30,7 +36,7 @@ permissions:
 # never take the publication lock and cannot deploy.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('tdd-pages-preview-{0}', github.ref) || 'tdd-project-pages-deployment' }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
@@ -46,6 +52,12 @@ jobs:
           persist-credentials: false
       - name: Test aggregate data, links and report boundaries
         run: python3 -m unittest discover -s scripts -p 'test_build_project_pages.py'
+      - name: Set up Node for deterministic Jev tests
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Test Jev publication workflow and sanitized report projection
+        run: node --test evals/promptfoo/jev-workflow.test.js evals/promptfoo/jev-pages.test.js
       - name: Build offline preview for review
         if: github.event_name == 'pull_request'
         run: python3 scripts/build-project-pages.py --output "$RUNNER_TEMP/project-pages"
