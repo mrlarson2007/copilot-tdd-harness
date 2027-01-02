@@ -133,6 +133,20 @@ test('WhenTddWorkflowIsInvokedStandalone_ShouldBootstrapExplicitlyAndReuseExisti
   }
 });
 
+test('WhenRunnerNeedsSpecificTestNaming_ShouldOverrideFallbackAndVerifyDiscovery', () => {
+  for (const base of ['.github/skills', 'plugin/skills']) {
+    const workflow = fs.readFileSync(path.join(root, base, 'tdd-workflow/SKILL.md'), 'utf8')
+      .replace(/\r\n/g, '\n');
+    assert.match(workflow, /Project-specific naming and test-runner conventions\s+take precedence/);
+    assert.match(workflow, /test runner's discovery\s+requirements first/);
+    assert.match(workflow, /Go test functions must begin with `Test`/);
+    assert.match(workflow, /use the fallback `WhenCondition_ShouldExpectedOutcome`/);
+    assert.match(workflow, /new test was discovered and actually ran before accepting RED/);
+    assert.match(workflow, /Does the test follow the project and runner conventions/);
+    assert.doesNotMatch(workflow, /Is the test named `WhenCondition_ShouldExpectedOutcome`/);
+  }
+});
+
 test('WhenCodexEntrypointIsPackaged_ShouldNotDuplicateSharedSkillImplementations', () => {
   const skillFiles = (directory) => fs.readdirSync(path.join(root, directory), { recursive: true })
     .map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('SKILL.md'));
