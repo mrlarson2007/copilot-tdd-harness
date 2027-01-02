@@ -184,9 +184,9 @@ test('WhenCodeSmellReviewIsRequested_ShouldUseSharedGuidanceWithoutEnteringTddRe
     assert.match(review, /unrelated user changes/);
     assert.match(review, /Do not invoke `tdd-refactor`/);
     assert.match(phase.split('---')[1], /only.*TDD.*phase/i);
-    assert.equal(fs.readFileSync(path.join(skillRoot, 'code-smell-review/agents/openai.yaml'), 'utf8'),
+    assert.equal(fs.readFileSync(path.join(skillRoot, 'code-smell-review/agents/openai.yaml'), 'utf8').replace(/\r\n/g, '\n'),
       'policy:\n  allow_implicit_invocation: true\n');
-    assert.equal(fs.readFileSync(path.join(skillRoot, 'tdd-refactor/agents/openai.yaml'), 'utf8'),
+    assert.equal(fs.readFileSync(path.join(skillRoot, 'tdd-refactor/agents/openai.yaml'), 'utf8').replace(/\r\n/g, '\n'),
       'policy:\n  allow_implicit_invocation: false\n');
     const files = fs.readdirSync(skillRoot, { recursive: true }).map((file) => file.replaceAll('\\', '/'));
     assert.deepEqual(files.filter((file) => file.endsWith('code-smell-checklist.md')),
