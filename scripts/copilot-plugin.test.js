@@ -76,6 +76,78 @@ test('WhenMarketplaceIsRegistered_ShouldDiscoverOneCompleteVersionedTddPlugin', 
   }
 });
 
+test('WhenCodexMarketplaceIsAdded_ShouldResolveToTheCheckedInPortablePackage', () => {
+  const marketplace = readJson('.agents/plugins/marketplace.json');
+  const plugin = readJson('plugin.json');
+
+  assert.equal(marketplace.name, 'copilot-tdd-harness');
+  assert.equal(marketplace.interface.displayName, 'Copilot TDD Harness');
+  assert.equal(marketplace.plugins.length, 1);
+  const [entry] = marketplace.plugins;
+  assert.deepEqual(entry, {
+    name: plugin.name,
+    source: { source: 'local', path: './plugin' },
+    policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' },
+    category: 'Developer Tools',
+  });
+  const packageRoot = path.resolve(root, entry.source.path);
+  assert.equal(packageRoot, path.join(root, 'plugin'));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(packageRoot, 'plugin.json'), 'utf8')), plugin);
+  assert.ok(fs.existsSync(path.join(packageRoot, 'skills')));
+  assert.equal(fs.readdirSync(path.join(root, '.agents/plugins')).join(), 'marketplace.json');
+  for (const unexpected of ['.mcp.json', 'hooks', '.codex-plugin']) {
+    assert.equal(fs.existsSync(path.join(packageRoot, unexpected)), false, unexpected);
+  }
+});
+
+test('WhenTddWorkflowIsInvokedStandalone_ShouldBootstrapExplicitlyAndReuseExistingSkills', () => {
+  const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8').replace(/\r\n/g, '\n');
+  const workflow = read('.github/skills/tdd-workflow/SKILL.md');
+  const section = workflow.match(/## Standalone Entry\n([\s\S]*?)\n## /)?.[1];
+  assert.ok(section, 'standalone entry section is required');
+  assert.ok(section.length < 1600, 'standalone bootstrap must stay short');
+  for (const fragment of [
+    'invokes this skill directly', '`$tdd-workflow`', 'Skip it when the `tdd` agent',
+    '`../tdd-planning/SKILL.md`', '`.github/instructions/tdd-patterns.instructions.md`',
+    '`.github/tdd-harness/`', 'If any are\n   missing', '`../tdd-setup/SKILL.md`',
+    'confirmation', '`../tdd-cycle-runner/SKILL.md`', 'one\n   cycle by default',
+    'until the requested feature is complete', 'real test commands',
+    'commit immediately after GREEN', 'code-smell checklist', 'Preserve unrelated edits',
+    'do\n   not push',
+  ]) {
+    assert.ok(section.includes(fragment), fragment);
+  }
+  assert.ok(workflow.includes('Only activate when the user explicitly requests TDD'));
+  assert.ok(workflow.includes('Installing this skill alone must not change the default coding workflow.'));
+
+  const explicitOnly = ['tdd-workflow', 'tdd-cycle-runner', 'tdd-planning', 'tdd-red',
+    'tdd-green', 'tdd-commit', 'tdd-refactor', 'tdd-test-run'];
+  for (const base of ['.github/skills', 'plugin/skills']) {
+    for (const name of explicitOnly) {
+      assert.equal(read(base, name, 'agents/openai.yaml'),
+        'policy:\n  allow_implicit_invocation: false\n', `${base}/${name}`);
+    }
+    for (const name of ['tdd-setup', 'requirements-planning']) {
+      assert.equal(fs.existsSync(path.join(root, base, name, 'agents')), false, name);
+    }
+  }
+});
+
+test('WhenCodexEntrypointIsPackaged_ShouldNotDuplicateSharedSkillImplementations', () => {
+  const skillFiles = (directory) => fs.readdirSync(path.join(root, directory), { recursive: true })
+    .map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('SKILL.md'));
+  const packaged = skillFiles('plugin');
+  assert.equal(packaged.length, 10);
+  assert.equal(new Set(packaged.map((file) => file.split('/')[1])).size, 10);
+  assert.deepEqual(skillFiles('.agents/plugins'), []);
+  assert.deepEqual(skillFiles('.github').sort(), [...packaged].sort());
+
+  const workflow = fs.readFileSync(path.join(root, 'plugin/skills/tdd-workflow/SKILL.md'), 'utf8');
+  for (const phase of ['tdd-planning', 'tdd-setup', 'tdd-cycle-runner']) {
+    assert.ok(workflow.includes(`../${phase}/SKILL.md`), phase);
+  }
+});
+
 test('WhenSkillsAreCachedOutsideProject_ShouldKeepBundledAssetsReadOnlyAndProjectPatternsLocal', () => {
   const skills = path.join(root, '.github', 'skills');
   const setup = fs.readFileSync(path.join(skills, 'tdd-setup', 'SKILL.md'), 'utf8');
@@ -185,7 +257,7 @@ test('WhenCanonicalSkillsChange_ShouldRegenerateDeterministicallyWithoutChanging
   assert.deepEqual(fs.readFileSync(path.join(source, 'plugin/skills/tdd-red/SKILL.md')), generated);
   assert.deepEqual(fs.readFileSync(agent), originalAgent);
   assert.equal(fs.readFileSync(skill, 'utf8'), updated);
-  assert.equal(validatePlugin(source).version, '0.3.0');
+  assert.equal(validatePlugin(source).version, readJson('plugin.json').version);
 });
 
 test('WhenSkillFrontmatterAndBodyUseCrLf_ShouldPreserveCrLfWhilePackagingMetadata', () => {
@@ -222,7 +294,7 @@ test('WhenPluginCheckoutUsesCrLf_ShouldCheckAndRegenerateDeterministically', (t)
   convertMarkdownLineEndings(path.join(source, '.github/skills'), '\r\n');
   convertMarkdownLineEndings(path.join(source, 'plugin'), '\r\n');
 
-  assert.equal(validatePlugin(source).version, '0.3.0');
+  assert.equal(validatePlugin(source).version, readJson('plugin.json').version);
   const generatedSkill = path.join(source, 'plugin/skills/tdd-red/SKILL.md');
   const before = fs.readFileSync(generatedSkill);
   generatePlugin(source);
@@ -232,7 +304,7 @@ test('WhenPluginCheckoutUsesCrLf_ShouldCheckAndRegenerateDeterministically', (t)
     path.join(source, 'scripts/build-copilot-plugin.js'), '--check',
   ], { cwd: path.dirname(source), encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), '0.3.0');
+  assert.equal(result.stdout.trim(), readJson('plugin.json').version);
 });
 
 test('WhenPluginSourcesAreInvalid_ShouldRejectIncompleteOrEscapingBundles', (t) => {
@@ -360,7 +432,7 @@ test('WhenMarketplacePluginIsUpdatedAndRemoved_ShouldPreserveProjectConfiguratio
   assert.equal(skills.length, 10);
   for (const skill of skills) assert.ok(fs.existsSync(path.join(skill.path, 'SKILL.md')));
   const installedBefore = JSON.parse(run('plugin', 'list', '--json'));
-  assert.equal(installedBefore.find((plugin) => plugin.name === 'copilot-tdd-harness').version, '0.3.0');
+  assert.equal(installedBefore.find((plugin) => plugin.name === 'copilot-tdd-harness').version, readJson('plugin.json').version);
   const installedAgent = path.resolve(skills[0].path, '../../com.github.copilot/agents/tdd.agent.md');
   assert.ok(fs.existsSync(installedAgent), 'Copilot-specific agent must be installed with skills');
   assert.equal(fs.existsSync(path.join(project, '.github')), false, 'install must not modify the project');
@@ -376,17 +448,19 @@ test('WhenMarketplacePluginIsUpdatedAndRemoved_ShouldPreserveProjectConfiguratio
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, content);
   }
+  const [major, minor, patch] = readJson('plugin.json').version.split('.').map(Number);
+  const bumped = `${major}.${minor}.${patch + 1}`;
   for (const file of ['plugin.json', 'plugin/plugin.json', '.github/plugin/marketplace.json']) {
     const target = path.join(source, file);
     const manifest = JSON.parse(fs.readFileSync(target, 'utf8'));
-    if (manifest.plugins) manifest.plugins[0].version = '0.3.1';
-    else manifest.version = '0.3.1';
+    if (manifest.plugins) manifest.plugins[0].version = bumped;
+    else manifest.version = bumped;
     fs.writeFileSync(target, JSON.stringify(manifest));
   }
   run('plugin', 'marketplace', 'update', 'copilot-tdd-harness');
   run('plugin', 'update', 'copilot-tdd-harness');
   const installed = JSON.parse(run('plugin', 'list', '--json'));
-  assert.equal(installed.find((plugin) => plugin.name === 'copilot-tdd-harness').version, '0.3.1');
+  assert.equal(installed.find((plugin) => plugin.name === 'copilot-tdd-harness').version, bumped);
   run('plugin', 'uninstall', 'copilot-tdd-harness');
   const remaining = JSON.parse(run('plugin', 'list', '--json'));
   assert.ok(!remaining.some((plugin) => plugin.name === 'copilot-tdd-harness' && plugin.enabled));

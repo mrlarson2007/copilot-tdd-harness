@@ -1,8 +1,8 @@
 # Copilot TDD Harness
 
-This repository packages an opt-in GitHub Copilot workflow for strict
-test-driven development. Install the complete bundle through its self-hosted
-Copilot CLI plugin marketplace, or use the existing manual project installers.
+This repository packages an opt-in workflow for strict test-driven development
+with GitHub Copilot and OpenAI Codex. Install the same portable skill bundle
+through either self-hosted marketplace, or use the manual Copilot project installers.
 The plugin's [`tdd` agent](plugin/com.github.copilot/agents/tdd.agent.md) runs the bundled phase
 skills in one agent; no separate phase agents are required.
 
@@ -88,6 +88,30 @@ If you already installed the harness manually, back up your customizations and
 choose one active installation to avoid duplicate `tdd` agents/skills. Compare
 `copilot skill list --json` sources before removing any manually installed files;
 the plugin does not overwrite or migrate them automatically.
+
+### Codex desktop marketplace
+
+This repository also hosts a **self-hosted** Codex marketplace
+([`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)) that
+points at the same [`plugin/`](plugin/) package. It is not listed in OpenAI's
+official Plugins Directory, and it does not add coding support to casual
+ChatGPT chat.
+
+```bash
+codex plugin marketplace add mrlarson2007/copilot-tdd-harness
+codex plugin add copilot-tdd-harness@copilot-tdd-harness
+```
+
+Alternatively, browse and install `copilot-tdd-harness` in the Codex desktop
+Plugins Directory. In your project, use the skill picker to select
+`copilot-tdd-harness:tdd-setup` and confirm its proposed files, then select
+`copilot-tdd-harness:tdd-workflow` with the feature you want (type `$` to
+find them). Installing never opts you
+into TDD: all workflow and phase skills set
+`allow_implicit_invocation: false` in `agents/openai.yaml`, so they run only when
+explicitly invoked. By default the workflow runs one cycle; ask it to continue
+until the feature is complete. See [Codex validation](docs/codex-validation.md)
+for the installation and live-cycle smoke test results.
 
 ### Manual project installation
 
@@ -331,6 +355,8 @@ The release job uses git tags in `vMAJOR.MINOR.PATCH` format.
 - Bump `plugin.json` and `.github/plugin/marketplace.json` together, then run
   `--generate` to synchronize `plugin/plugin.json` before a release.
   Version `0.3.0` migrates the legacy `0.2.0` bundle to Agent Plugins 1.0.
+  Version `0.4.0` adds the Codex marketplace entry and standalone
+  `$tdd-workflow` entrypoint without changing the Copilot package layout.
 - Versions are explicit, not automatically incremented: this keeps plugin,
   catalog, release tag, and zip metadata consistent.
 - Optional workflow input `release_version` must match both manifests.
@@ -370,14 +396,14 @@ catalog. The submission fields for this migration are:
 | Description | Opt-in strict TDD: requirements planning, project setup, and verified RED → GREEN → COMMIT → REFACTOR cycles. |
 | Repository / source | `mrlarson2007/copilot-tdd-harness` / `github` |
 | Plugin path | `plugin` (not `plugin.json` or the repository root) |
-| Version / license | `0.3.0` / `MIT` |
+| Version / license | `0.4.0` / `MIT` |
 | Author / URL | `mrlarson2007` / `https://github.com/mrlarson2007` |
 | Homepage | `https://github.com/mrlarson2007/copilot-tdd-harness#readme` |
 | Keywords | `tdd`, `testing`, `requirements`, `red-green-refactor` |
-| Ref / SHA | After merge and publication, use the actual `v0.3.0` release tag and its full 40-character commit SHA. Do not submit a branch or a fabricated SHA. |
+| Ref / SHA | After merge and publication, use the actual `v0.4.0` release tag and its full 40-character commit SHA. Do not submit a branch or a fabricated SHA. |
 
 After publication, obtain the immutable SHA with
-`git rev-parse 'refs/tags/v0.3.0^{commit}'` in a checkout containing the published
+`git rev-parse 'refs/tags/v0.4.0^{commit}'` in a checkout containing the published
 tag, and verify it contains the reviewed `plugin/` tree. Confirm the repository
 is public, locators are immutable, policies are followed, and no duplicate listing
 exists. Current intake accepts **Agent Plugins 1.0 or 1.1**; this bundle uses

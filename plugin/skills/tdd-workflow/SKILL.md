@@ -21,6 +21,26 @@ This skill assumes a concrete target behavior has already been chosen by the
 user or by `tdd-planning`. It governs execution discipline; it does not decide
 which feature slice to implement next.
 
+## Standalone Entry
+
+Apply this section only when the user invokes this skill directly (for example
+`$tdd-workflow` in Codex). Skip it when the `tdd` agent or `tdd-cycle-runner`
+already supplies the chosen behavior.
+
+1. Plan or clarify the request with `../tdd-planning/SKILL.md` until one
+   behavior is chosen.
+2. Read `.github/instructions/tdd-patterns.instructions.md` and the
+   `.github/tdd-harness/` pattern files in the working project. If any are
+   missing, run `../tdd-setup/SKILL.md` and get its confirmation before
+   anything is written.
+3. Act as the single agent and run `../tdd-cycle-runner/SKILL.md` for one
+   cycle by default, or repeat cycles until the requested feature is complete
+   when the user asks. Verify with the project's real test commands.
+4. Follow the rules below: commit immediately after GREEN, then commit
+   verified refactoring separately after the code-smell checklist.
+5. Preserve unrelated edits, stage only files for the current behavior, and do
+   not push.
+
 
 ## Core Rules (Distilled)
 
