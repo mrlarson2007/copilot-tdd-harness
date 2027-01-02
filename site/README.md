@@ -22,8 +22,8 @@ as Actions artifacts; they never deploy.
 To add future measured code-smell results, update the public aggregate projection
 in `site/project/data/results.json` using verified results. Append a new
 experiment in chronological order; set the exact evaluated revision (not a
-release tag that predates it), models, counts and limitations. Reconcile combined
-and per-category counts. Do **not** commit case identifiers, source fixtures,
+release tag that predates it), models, counts and limitations. Reconcile combined,
+per-platform and per-category counts. Do **not** commit case identifiers, source fixtures,
 hidden labels, probes, raw agent reports, private paths, tokens/credentials, or
 holdout answers. No sample or future run results should appear as measured results.
 
@@ -32,10 +32,12 @@ public sanitized snapshot of Jev run 40000257798, retrieved from GitHub Pages
 on January 2, 2027 UTC. They are used for offline previews. Publication is
 different: a static-only default-branch deployment retrieves the latest already
 public sanitized source from the same Pages host, validates its markup and
-matching run metadata, then adds the dashboard. It fails closed if the report
+matching run metadata, then safely serializes the allowlisted markup and adds the dashboard. It fails closed if the report
 cannot be safely retained. Future complete Jev runs generate fresh evidence
 pages and assemble the same dashboard alongside them. Both publish paths use a
-shared deployment concurrency group; no model or judge is called by the
+shared deployment concurrency group and check out the current default-branch site
+source under that lock; the original evaluated revision stays in report metadata.
+This prevents a long-running evaluation from reverting newer dashboard content; no model or judge is called by the
 static-only workflow.
 
 

@@ -146,49 +146,129 @@
           "smell": "Mysterious Name",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         },
         {
           "smell": "Duplicated Code",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         },
         {
           "smell": "Long Function",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         },
         {
           "smell": "Nested Conditionals",
           "opportunities_per_arm": 2,
           "baseline": 2,
-          "skill": 2
+          "skill": 2,
+          "Copilot": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          }
         },
         {
           "smell": "Long Parameter List",
           "opportunities_per_arm": 2,
           "baseline": 2,
-          "skill": 2
+          "skill": 2,
+          "Copilot": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          }
         },
         {
           "smell": "Speculative Generality",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         },
         {
           "smell": "Duplicate Test Code",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         },
         {
           "smell": "Brittle Test Setup",
           "opportunities_per_arm": 0,
           "baseline": null,
-          "skill": null
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
         }
       ],
       "finding": "Both arms found all seeded targets; skill standardized terminology rather than improving detection.",

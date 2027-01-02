@@ -87,6 +87,24 @@ def validate_data(data):
     if not records or len({r["dataset_version"] for r in records}) != len(records):
         raise ValueError("Missing/duplicate experiments")
     for exp in records:
+        smells = exp["per_smell"]
+        if not smells or len({row["smell"] for row in smells}) != len(smells):
+            raise ValueError("Missing or duplicate code-smell categories")
+        for row in smells:
+            for category in (row, row["Copilot"], row["Codex"]):
+                den = category["opportunities_per_arm"]
+                if type(den) is not int or den < 0:
+                    raise ValueError("Invalid per-smell denominator")
+                for arm in ("baseline", "skill"):
+                    value = category[arm]
+                    if (not den and value is not None) or (den and
+                            (type(value) is not int or not 0 <= value <= den)):
+                        raise ValueError("Invalid per-smell count")
+            if row["opportunities_per_arm"] != sum(row[name]["opportunities_per_arm"] for name in ("Copilot", "Codex")):
+                raise ValueError("Per-smell platform denominators do not reconcile")
+            for arm in ("baseline", "skill"):
+                if (row[arm] or 0) != sum(row[name][arm] or 0 for name in ("Copilot", "Codex")):
+                    raise ValueError("Per-smell platform counts do not reconcile")
         for arm in ("baseline", "skill"):
             plat = [exp["platforms"][name][arm] for name in ("Copilot", "Codex")]
             combined = exp["combined"][arm]
@@ -109,14 +127,11 @@ def validate_data(data):
                         "unchanged_workspaces","non_gold_or_borderline_items","skill_and_checklist_access_verified"):
                 if key not in plat[0] or key not in plat[1] or combined[key] != sum(row[key] for row in plat):
                     raise ValueError(f"Aggregate mismatch {key}")
-            measured = [s for s in exp["per_smell"] if s["opportunities_per_arm"]]
-            if (sum(s["opportunities_per_arm"] for s in measured) != combined["seeded_total"] or
-                    sum(s[arm] for s in measured) != combined["seeded_detected"]):
-                raise ValueError("Per-smell totals do not reconcile")
-            for s in exp["per_smell"]:
-                den = s["opportunities_per_arm"]
-                if den < 0 or (not den and s[arm] is not None) or (den and not (type(s[arm]) is int and 0 <= s[arm] <= den)):
-                    raise ValueError("Invalid per-smell count")
+            for name, totals in zip(("Copilot", "Codex", "combined"), plat + [combined]):
+                categories = [row if name == "combined" else row[name] for row in smells]
+                if (sum(row["opportunities_per_arm"] for row in categories) != totals["seeded_total"] or
+                        sum(row[arm] or 0 for row in categories) != totals["seeded_detected"]):
+                    raise ValueError(f"Per-smell totals do not reconcile for {name}")
         if sum(exp["combined"][a]["sessions"] for a in ("baseline","skill")) != exp["total_scored_sessions"]:
             raise ValueError("Session total mismatch")
     return records[-1]
@@ -129,9 +144,24 @@ class PublicReport(HTMLParser):
     ATTR = {"html":{"lang"},"meta":{"charset","name","content"},"a":{"href"},"section":{"aria-label"},
             "table":{"id"},"tr":{"data-result"},"th":{"scope"},"ol":{"start"}}
 
+    VOID = {"meta", "br"}
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.open_tags = []
+
     def handle_decl(self, decl):
         if decl.lower() != "doctype html":
             raise ValueError("Invalid document declaration")
+        self.parts.append("<!doctype html>")
+
+    def unknown_decl(self, data):
+        raise ValueError("Unexpected marked declaration in sanitized report")
+
+    def handle_data(self, data):
+        self.parts.append(html.escape(data, quote=False))
+
     def handle_comment(self, data):
         raise ValueError("Unexpected comment in sanitized report")
     def handle_pi(self, data):
@@ -154,15 +184,36 @@ class PublicReport(HTMLParser):
             elif tag == "th": valid = value in ("row","col")
             elif tag == "ol": valid = value == "0"
             if not valid: raise ValueError(f"Unexpected report attribute value: {tag}.{name}")
+        self.parts.append("<" + tag + "".join(f' {name}="{esc(value)}"' for name, value in attrs) + ">")
+        if tag not in self.VOID:
+            self.open_tags.append(tag)
+
+    def handle_startendtag(self, tag, attrs):
+        if tag not in self.VOID:
+            raise ValueError("Unexpected self-closing report tag")
+        self.handle_starttag(tag, attrs)
+
     def handle_endtag(self, tag):
-        if tag not in self.TAGS: raise ValueError(f"Unexpected report markup: {tag}")
+        if not self.open_tags or self.open_tags.pop() != tag:
+            raise ValueError(f"Unbalanced report markup: {tag}")
+        self.parts.append(f"</{tag}>")
+
+    def validated_html(self, source):
+        self.feed(source)
+        if self.rawdata:
+            raise ValueError("Incomplete markup in sanitized report")
+        self.close()
+        if self.open_tags:
+            raise ValueError("Unclosed markup in sanitized report")
+        # Only serialize validated tokens, never splice the original source into
+        # executable HTML. The original public projection is archived as text.
+        return "".join(self.parts)
 
 
 def inspect_report(source):
     if len(source.encode("utf8")) > MAX_REPORT_BYTES:
         raise ValueError("Oversized sanitized report")
-    validator = PublicReport()
-    validator.feed(source)
+    PublicReport().validated_html(source)
     match = re.search(r"Repository: " + re.escape(REPO) + r" · Revision: ([a-f0-9]{40})</p>\s*<p>Run: (\d+) · Attempt: (\d+) · Timestamp: ([0-9T:.Z-]+)</p>", source)
     counts = re.search(r"Complete executions: (\d+) · Incomplete executions: (\d+)", source)
     if not match or not counts: raise ValueError("Missing verified run metadata")
@@ -193,7 +244,8 @@ def get_live(name):
 
 
 def report_content(source):
-    body = re.search(r"<body>\s*(.*?)\s*</body>",source,re.S)
+    normalized = PublicReport().validated_html(source)
+    body = re.search(r"<body>\s*(.*?)\s*</body>",normalized,re.S)
     if not body: raise ValueError("Missing report body")
     # Remove only the old first navigation and heading; all canonical
     # numeric values, tables, run metadata and caveats remain intact.

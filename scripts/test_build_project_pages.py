@@ -67,6 +67,26 @@ class ProjectPagesTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pages.inspect_report(source.replace("</body>",addition+"</body>"))
 
+    def test_report_rejects_marked_declarations_and_unfinished_markup(self):
+        source = (pages.ARCHIVE/"jev.html").read_text()
+        malformed = (
+            '<![CDATA[><script>window.reportValidationBypass=true</script>]]>',
+            '<img src=x onerror=alert(1) alt="',
+            '<section aria-label="Run metadata">',
+            '<!-- unfinished',
+        )
+        for fragment in malformed:
+            with self.subTest(fragment=fragment), self.assertRaises(ValueError):
+                pages.inspect_report(source.replace("</body>", fragment + "</body>"))
+
+    def test_report_composition_serializes_only_validated_tokens(self):
+        source = (pages.ARCHIVE/"jev.html").read_text()
+        escaped = source.replace("</body>", "<p>&lt;script&gt;quoted example&lt;/script&gt;</p></body>")
+        pages.inspect_report(escaped)
+        content = pages.report_content(escaped)
+        self.assertIn("&lt;script&gt;quoted example&lt;/script&gt;", content)
+        self.assertNotIn("<script>", content)
+
     def test_mismatched_report_runs_fail_without_writing_output(self):
         with tempfile.TemporaryDirectory() as temporary:
             p=Path(temporary)
@@ -92,6 +112,38 @@ class ProjectPagesTests(unittest.TestCase):
         corrupt["experiments"][-1]["per_smell"][0]["skill"]=0
         with self.assertRaises(ValueError):
             pages.validate_data(corrupt)
+
+    def test_per_platform_categories_reconcile_with_platform_and_combined_totals(self):
+        original = json.loads((pages.PROJECT/"data/results.json").read_text())
+        for bad_count in (99, -1, True, None):
+            corrupt = copy.deepcopy(original)
+            corrupt["experiments"][-1]["per_smell"][0]["Copilot"]["skill"] = bad_count
+            with self.subTest(bad_count=bad_count), self.assertRaises(ValueError):
+                pages.validate_data(corrupt)
+        corrupt = copy.deepcopy(original)
+        row = corrupt["experiments"][-1]["per_smell"][0]
+        row["Copilot"]["skill"], row["Codex"]["skill"] = 0, 2
+        # The combined category still matches, but the platform totals do not.
+        with self.assertRaises(ValueError):
+            pages.validate_data(corrupt)
+        corrupt = copy.deepcopy(original)
+        corrupt["experiments"][-1]["per_smell"][0]["Copilot"]["opportunities_per_arm"] = 3
+        with self.assertRaises(ValueError):
+            pages.validate_data(corrupt)
+
+    def test_publish_workflows_build_from_current_default_branch_under_shared_lock(self):
+        workflows = pages.ROOT/".github"/"workflows"
+        jev = (workflows/"jev-live-eval.yml").read_text()
+        static = (workflows/"project-pages.yml").read_text()
+        before, publish = jev.split("\n  publish:\n", 1)
+        self.assertNotIn("build-project-pages.py", before)
+        self.assertIn("group: tdd-project-pages-deployment", publish)
+        self.assertIn("ref: ${{ github.event.repository.default_branch }}", publish)
+        self.assertIn("name: jev-public-reports", before)
+        self.assertIn("name: jev-public-reports", publish)
+        self.assertLess(publish.index("Checkout current approved site source"), publish.index("build-project-pages.py"))
+        self.assertIn("tdd-project-pages-deployment", static)
+        self.assertIn("github.event_name == 'pull_request' && github.sha || github.event.repository.default_branch", static)
 
     def test_fresh_report_paths_reuse_provenance_and_old_scorecard_is_not_promoted(self):
         with tempfile.TemporaryDirectory() as temporary:
