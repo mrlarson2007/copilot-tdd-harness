@@ -74,6 +74,19 @@ class ProjectPagesTests(unittest.TestCase):
             self.assertNotIn("recorded Jev execution", homepage)
             self.assertIn("My original design explored lifecycle hooks", homepage)
 
+    def test_code_smell_pages_reference_the_research_separately_from_our_results(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            out = Path(temporary)/"preview"
+            pages.build(out)
+            for file in ("index.html", "results.html"):
+                text = (out/file).read_text()
+                self.assertIn('href="https://arxiv.org/abs/2401.14176v2"', text)
+                self.assertIn("Zhang et al. (2024)", text)
+            results = (out/"results.html").read_text()
+            self.assertIn("34.4% fix rate", results)
+            self.assertIn("87.1% when the specific smell was named", results)
+            self.assertIn("Our evaluation measures detection, not fixing.", results)
+
     def test_public_projection_refuses_script_and_external_links(self):
         source=(pages.ARCHIVE/"jev.html").read_text()
         for addition in ['<script>alert(1)</script>', '<img src="https://invalid.example/leak">', '<a href="https://invalid.example">external</a>', '<p onclick="alert(1)">click</p>', '<meta http-equiv="refresh" content="0;url=evil">', '<svg onload="alert(1)"></svg>']:
