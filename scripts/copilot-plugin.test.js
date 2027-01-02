@@ -60,7 +60,7 @@ test('WhenMarketplaceIsRegistered_ShouldDiscoverOneCompleteVersionedTddPlugin', 
 
   const skills = fs.readdirSync(path.join(root, 'plugin/skills'));
   assert.deepEqual(skills.sort(), [
-    'requirements-planning', 'tdd-commit', 'tdd-cycle-runner', 'tdd-green',
+    'code-smell-review', 'requirements-planning', 'tdd-commit', 'tdd-cycle-runner', 'tdd-green',
     'tdd-planning', 'tdd-red', 'tdd-refactor', 'tdd-setup', 'tdd-test-run', 'tdd-workflow',
   ]);
   for (const name of skills) {
@@ -151,14 +151,53 @@ test('WhenCodexEntrypointIsPackaged_ShouldNotDuplicateSharedSkillImplementations
   const skillFiles = (directory) => fs.readdirSync(path.join(root, directory), { recursive: true })
     .map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('SKILL.md'));
   const packaged = skillFiles('plugin');
-  assert.equal(packaged.length, 10);
-  assert.equal(new Set(packaged.map((file) => file.split('/')[1])).size, 10);
+  assert.equal(packaged.length, 11);
+  assert.equal(new Set(packaged.map((file) => file.split('/')[1])).size, 11);
   assert.deepEqual(skillFiles('.agents/plugins'), []);
   assert.deepEqual(skillFiles('.github').sort(), [...packaged].sort());
 
   const workflow = fs.readFileSync(path.join(root, 'plugin/skills/tdd-workflow/SKILL.md'), 'utf8');
   for (const phase of ['tdd-planning', 'tdd-setup', 'tdd-cycle-runner']) {
     assert.ok(workflow.includes(`../${phase}/SKILL.md`), phase);
+  }
+});
+
+test('WhenCodeSmellReviewIsRequested_ShouldUseSharedGuidanceWithoutEnteringTddRefactor', () => {
+  for (const base of ['.github/skills', 'plugin/skills']) {
+    const skillRoot = path.join(root, base);
+    const review = fs.readFileSync(path.join(skillRoot, 'code-smell-review/SKILL.md'), 'utf8');
+    const phase = fs.readFileSync(path.join(skillRoot, 'tdd-refactor/SKILL.md'), 'utf8');
+    const checklist = '../tdd-refactor/assets/code-smell-checklist.md';
+    assert.ok(review.includes(`\`${checklist}\``));
+    assert.ok(fs.existsSync(path.resolve(skillRoot, 'code-smell-review', checklist)));
+    assert.ok(phase.includes('`./assets/code-smell-checklist.md`'));
+    assert.match(review, /Review mode is the default/);
+    assert.match(review, /Do not edit/);
+    assert.match(review, /file and line or symbol/);
+    assert.match(review, /confidence and tradeoffs/);
+    assert.match(review, /no changes are warranted/);
+    assert.match(review, /explicitly requests.*refactor/i);
+    assert.match(review, /baseline/);
+    assert.match(review, /independently rerun/);
+    assert.match(review, /tests are unavailable/);
+    assert.match(review, /Do not commit or push without authorization/);
+    assert.match(review, /unrelated user changes/);
+    assert.match(review, /Do not invoke `tdd-refactor`/);
+    assert.match(phase.split('---')[1], /only.*TDD.*phase/i);
+    assert.equal(fs.readFileSync(path.join(skillRoot, 'code-smell-review/agents/openai.yaml'), 'utf8'),
+      'policy:\n  allow_implicit_invocation: true\n');
+    assert.equal(fs.readFileSync(path.join(skillRoot, 'tdd-refactor/agents/openai.yaml'), 'utf8'),
+      'policy:\n  allow_implicit_invocation: false\n');
+    const files = fs.readdirSync(skillRoot, { recursive: true }).map((file) => file.replaceAll('\\', '/'));
+    assert.deepEqual(files.filter((file) => file.endsWith('code-smell-checklist.md')),
+      ['tdd-refactor/assets/code-smell-checklist.md']);
+    const catalog = fs.readFileSync(path.join(skillRoot, 'tdd-refactor/assets/code-smell-checklist.md'), 'utf8');
+    assert.equal((catalog.match(/^\| (?!Smell|---)/gm) || []).length, 8);
+    for (const smell of ['Mysterious Name', 'Duplicated Code', 'Long Function',
+      'Nested Conditionals', 'Long Parameter List', 'Speculative Generality',
+      'Duplicate Test Code', 'Brittle Test Setup']) {
+      assert.ok(catalog.includes(`| ${smell}`), smell);
+    }
   }
 });
 
@@ -443,7 +482,8 @@ test('WhenMarketplacePluginIsUpdatedAndRemoved_ShouldPreserveProjectConfiguratio
   assert.ok(JSON.stringify(catalog).includes('copilot-tdd-harness'));
   run('plugin', 'install', 'copilot-tdd-harness@copilot-tdd-harness');
   const skills = JSON.parse(run('skill', 'list', '--json')).filter((skill) => skill.source === 'plugin');
-  assert.equal(skills.length, 10);
+  assert.equal(skills.length, 11);
+  assert.ok(skills.some((skill) => skill.name === 'code-smell-review'));
   for (const skill of skills) assert.ok(fs.existsSync(path.join(skill.path, 'SKILL.md')));
   const installedBefore = JSON.parse(run('plugin', 'list', '--json'));
   assert.equal(installedBefore.find((plugin) => plugin.name === 'copilot-tdd-harness').version, readJson('plugin.json').version);
@@ -569,6 +609,33 @@ test('WhenManualInstallersRun_ShouldSkipMarketplaceMetadataAndPreserveExistingPr
     assert.equal(fs.readFileSync(unrelated, 'utf8'), 'unrelated project content', command);
     assert.equal(fs.readFileSync(existing, 'utf8'), 'user RED', command);
     assert.equal(fs.readFileSync(path.join(target, '.github/skills/tdd-green/SKILL.md'), 'utf8'), 'bundled GREEN', command);
+  }
+});
+
+test('WhenManualInstallersInstallReview_ShouldIncludeItsSharedChecklist', (t) => {
+  for (const [command, script, args] of [
+    ['bash', 'install-tdd-harness.sh', []],
+    ['pwsh', 'install-tdd-harness.ps1', ['-NoLogo', '-NoProfile', '-File']],
+  ]) {
+    if (spawnSync(command, [command === 'bash' ? '--version' : '-Version']).error?.code === 'ENOENT') continue;
+    const directory = fs.mkdtempSync(path.join(scratch, 'smell-manual-install-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const source = path.join(directory, 'source');
+    const target = path.join(directory, 'target');
+    fs.mkdirSync(path.join(source, 'scripts'), { recursive: true });
+    fs.mkdirSync(target);
+    fs.copyFileSync(path.join(root, 'scripts', script), path.join(source, 'scripts', script));
+    for (const name of ['code-smell-review', 'tdd-refactor']) {
+      fs.cpSync(path.join(root, '.github/skills', name),
+        path.join(source, '.github/skills', name), { recursive: true });
+    }
+    const result = spawnSync(command, [...args, path.join(source, 'scripts', script), target], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `${command}: ${result.stderr}`);
+    const review = path.join(target, '.github/skills/code-smell-review/SKILL.md');
+    const checklist = path.resolve(path.dirname(review), '../tdd-refactor/assets/code-smell-checklist.md');
+    assert.ok(fs.readFileSync(review, 'utf8').includes('../tdd-refactor/assets/code-smell-checklist.md'));
+    assert.deepEqual(fs.readFileSync(checklist),
+      fs.readFileSync(path.join(root, '.github/skills/tdd-refactor/assets/code-smell-checklist.md')));
   }
 });
 

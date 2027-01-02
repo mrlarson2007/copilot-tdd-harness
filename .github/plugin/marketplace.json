@@ -4,12 +4,12 @@
     "name": "Michael Larson"
   },
   "metadata": {
-    "description": "An opt-in TDD workflow harness that captures project conventions and guides verified Red → Green → Commit → Refactor cycles."
+    "description": "An opt-in TDD workflow harness and standalone code-smell review skill."
   },
   "plugins": [
     {
       "name": "copilot-tdd-harness",
-      "description": "A complete, opt-in TDD workflow with project setup and verified single-behavior cycles.",
+      "description": "An opt-in TDD workflow and independent code-smell review with optional refactoring.",
       "version": "0.4.0",
       "source": "./plugin",
       "license": "MIT"

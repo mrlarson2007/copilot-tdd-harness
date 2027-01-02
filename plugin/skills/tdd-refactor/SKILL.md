@@ -1,7 +1,7 @@
 ---
 name: tdd-refactor
 description: |
-  Guides the improvement of code and tests after green. Enforces behavior preservation, readability, and helper/builder introduction. Loads detailed rules from asset files.
+  Guides improvement of code and tests only during the TDD refactor phase after green and commit. Enforces behavior preservation and readability. For standalone smell review use code-smell-review.
 metadata:
   title: "TDD Refactor Phase Skill"
   role: "phase-skill"

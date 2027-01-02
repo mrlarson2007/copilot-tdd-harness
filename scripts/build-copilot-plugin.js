@@ -78,7 +78,7 @@ function packageSkill(text) {
 function validateSkills(skillRoot) {
   const allFiles = files(skillRoot);
   const names = fs.readdirSync(skillRoot);
-  if (names.length !== 10) throw new Error('Expected ten harness skills');
+  if (names.length !== 11) throw new Error('Expected eleven harness skills');
   for (const name of names) {
     const skill = fs.readFileSync(path.join(skillRoot, name, 'SKILL.md'), 'utf8');
     if (skill.match(/^---\r?\nname: ([a-z0-9-]+)\r?\n/)?.[1] !== name) {
