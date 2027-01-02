@@ -263,27 +263,30 @@ def legacy_page(name, source, meta):
 <div class="legacy-report" style="padding:0"><div class="legacy-content">{report_content(source)}</div></div></div>''')
 
 
-def home(data, exp, meta):
+def home(exp):
     b,s=(exp["combined"][a] for a in ("baseline","skill"))
     n=b["seeded_total"]; delta=(s["seeded_detected"]-b["seeded_detected"])/n*100
-    return page("Evidence for better coding agents","index.html",f'''<div class="wrap">
+    return page("Teach AI how I code","index.html",f'''<div class="wrap">
 <section class="hero">
-<div><div class="eyebrow">Open-source developer tooling</div>
-<h1>TDD and <span class="accent">code-smell review.</span></h1>
-<p class="intro">Give GitHub Copilot and Codex a test-driven development workflow and a standalone code-smell review skill.</p>
-<div class="actions"><a class="btn" href="results.html">View evaluation results <span aria-hidden="true">→</span></a><a class="btn secondary" href="{GITHUB}">View the project ↗</a></div>
-<p class="smallnote">Public report · synthetic development data · no confidential fixtures or holdout answers.</p></div>
-<div class="hero-panel"><div class="eyebrow">Latest evaluation</div><p class="panel-kicker">{esc(exp["title"])} · {esc(exp["dataset_version"])} · report only</p>
+<div><div class="eyebrow">Open-source TDD harness</div>
+<h1>Teach AI <span class="accent">how I code.</span></h1>
+<p class="intro">I built this harness to give GitHub Copilot and Codex the same test-driven development process I follow when writing code by hand.</p>
+<div class="actions"><a class="btn" href="#install">Install the plugin <span aria-hidden="true">→</span></a><a class="btn secondary" href="{GITHUB}">View the project ↗</a></div></div>
+<div class="hero-panel"><div class="eyebrow">Evaluation results</div><p class="panel-kicker">Code-smell detection · {esc(exp["dataset_version"])}</p>
 <div class="big-lift"><strong>+{delta:.1f}</strong><span>percentage points<br>in detection recall</span></div>
 {bars(b["seeded_detected"],s["seeded_detected"],n)}
-<p class="panel-foot">{exp["total_scored_sessions"]} live sessions on synthetic development cases. The holdout has not been tested.</p></div></section>
+<p class="panel-foot">{exp["total_scored_sessions"]} live sessions on synthetic development cases. Holdout not yet tested. <a class="panel-link" href="results.html">See code-smell results →</a></p>
+<div class="panel-foot"><strong>Verified TDD cycles</strong><br>Node.js and Go smoke tests verified RED, GREEN, commit, and refactor decisions.<br><a class="panel-link" href="tdd-evals.html">See TDD evaluation results →</a></div></div></section>
+<section class="section" id="why"><div class="section-head"><div><h2>Why I built this</h2></div><p>I want more than code that passes tests. I want code that I can understand, trust, and maintain. The goal is to teach the agent the process I use to get there.</p></div>
+<div class="grid-3">
+<article class="card"><h3>Progressive disclosure</h3><p>Give the agent the instructions it needs for the current phase, not everything at once. Use the project's own testing and coding conventions.</p></article>
+<article class="card"><h3>Verification and agent hooks</h3><p>My original design explored lifecycle hooks to reinforce TDD. The current portable harness checks real test output at each phase before moving on.</p><a class="card-link" href="{GITHUB}/blob/master/docs/TDD-Harness-Plan.full.md">Original design ↗</a></article>
+<article class="card"><h3>Refactoring with intent</h3><p>After tests pass, look for specific code smells and choose a targeted refactoring. If the code is already clear, leave it alone.</p></article></div></section>
 <section class="section"><div class="section-head"><div><div class="eyebrow">Two complementary skills</div><h2>Two ways to use the package</h2></div><p>Run the full TDD cycle or review code smells separately.</p></div>
 <div class="grid-2"><article class="card"><div class="eyebrow">The TDD harness</div><h3>Test-driven development</h3><p>Follow project conventions. Write a failing test, make it pass, commit, then refactor if needed.</p>{phase_flow()}<a class="card-link" href="tdd-evals.html">See TDD phase evaluations →</a></article>
 <article class="card"><div class="eyebrow">Code-smell review</div><h3>Find code smells</h3><p>Find code smells and recommend refactorings. Change code only when asked.</p><div class="review-steps"><div class="review-step"><span class="stepno">01</span><span><b>Detect</b> · cite concrete evidence</span></div><div class="review-step"><span class="stepno">02</span><span><b>Recommend</b> · pick a relevant refactoring</span></div><div class="review-step"><span class="stepno">03</span><span><b>Verify</b> · preserve behavior if fixing</span></div></div><a class="card-link" href="results.html">See the paired comparison →</a></article></div></section>
-<section class="section"><div class="section-head"><div><div class="eyebrow">Evaluation results</div><h2>Results so far</h2></div><a href="methodology.html">Read the methodology →</a></div>
-<div class="grid-3"><article class="card"><div class="eyebrow">Standalone review</div><h3>{ratio(s["seeded_detected"],n)} found with skill</h3><p>Long Function remains the least-detected code smell.</p><a class="card-link" href="results.html">Compare models and categories →</a></article><article class="card"><div class="eyebrow">TDD protocol</div><h3>{meta["complete"]} recorded Jev execution{"s" if meta["complete"] != 1 else ""}</h3><p>See the recorded scores for each TDD phase.</p><a class="card-link" href="tdd-evals.html">Explore the phase scorecard →</a></article><article class="card"><div class="eyebrow">Release validation</div><h3>Two TDD smoke tests</h3><p>Node.js and Go tests verified RED, GREEN, commit, and refactor decisions.</p><a class="card-link" href="tdd-evals.html#smoke-tests">See validation evidence →</a></article></div></section>
 <section class="section"><article class="card"><div class="eyebrow">Conference talk · AGNTCon + MCPCon North America 2026</div><h2>Shipping Agent Skills Safely: CI/CD, Evals, and Guardrails</h2><p>Michael Larson on testing and shipping agent skills.</p><div class="actions"><a class="btn" href="https://www.youtube.com/watch?v=gE7VpVmyLpo">Watch the talk ↗</a><a class="card-link" href="https://events.linuxfoundation.org/archive/2026/agntcon-mcpcon-north-america/program/schedule/?id=1256939">Conference program ↗</a></div></article></section>
-<section class="section"><div class="section-head"><div><div class="eyebrow">Get started</div><h2>Install the plugin</h2></div><p>Install from GitHub. This is not an official store listing.</p></div><div class="grid-2"><article class="card"><h3>GitHub Copilot CLI</h3><pre class="codebox"><code>copilot plugin marketplace add mrlarson2007/copilot-tdd-harness
+<section class="section" id="install"><div class="section-head"><div><div class="eyebrow">Get started</div><h2>Install the plugin</h2></div><p>Install from GitHub. This is not an official store listing.</p></div><div class="grid-2"><article class="card"><h3>GitHub Copilot CLI</h3><pre class="codebox"><code>copilot plugin marketplace add mrlarson2007/copilot-tdd-harness
 copilot plugin install copilot-tdd-harness@copilot-tdd-harness</code></pre><a class="card-link" href="{GITHUB}#quick-start">Full installation guide →</a></article><article class="card"><h3>OpenAI Codex</h3><pre class="codebox"><code>codex plugin marketplace add mrlarson2007/copilot-tdd-harness
 codex plugin add copilot-tdd-harness@copilot-tdd-harness</code></pre><a class="card-link" href="{GITHUB}#codex-desktop-marketplace">Codex setup and invocation →</a></article></div><p class="fine">The standalone reviewer was added after the v0.4.0 release tag. The results on this site were measured using the merged source commit, not the older ZIP release.</p></section></div>''')
 
@@ -388,7 +391,7 @@ def build(output, jev_dir=None, preserve_live=False):
     if metadata[0]!=metadata[1]:
         raise ValueError("Public Jev and Promptfoo reports refer to different runs")
     meta=metadata[0]
-    pages={"index.html":home(data,exp,meta),"results.html":results(data,exp),"tdd-evals.html":tdd_page(data,meta),"methodology.html":method(data,exp)}
+    pages={"index.html":home(exp),"results.html":results(data,exp),"tdd-evals.html":tdd_page(data,meta),"methodology.html":method(data,exp)}
     pages.update({name:legacy_page(name,source,meta) for name,source in sources.items()})
     output.mkdir(parents=True)
     for name,value in pages.items():
