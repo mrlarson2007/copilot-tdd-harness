@@ -31,8 +31,7 @@ skills in one agent; no separate phase agents are required.
   summaries.
 - [`samples/`](samples/) contains small example projects used to shape and
   verify harness behavior.
-- [`site/`](site/) contains the public eval report pages. They show sample data
-  until you build real results. See [`site/README.md`](site/README.md).
+- [`site/`](site/) contains the project website, curated aggregate results, and historical report prototypes. See [`site/README.md`](site/README.md).
 
 ## Quick Start
 
@@ -144,11 +143,7 @@ Then, in the target project:
 
 ## Running Evals
 
-[**Latest evaluation results**](https://mrlarson2007.github.io/copilot-tdd-harness/)
-— published Jev HTML scorecard and sanitized standalone Promptfoo report from
-the latest successfully published **Jev Live Evaluation** run. The landing page
-identifies its timestamp, commit, and Actions run; incomplete runs leave the
-previous publication unchanged. See [Pages setup](evals/promptfoo/README.md#published-html-reports-github-pages).
+[**Evaluation dashboard**](https://mrlarson2007.github.io/copilot-tdd-harness/) — project overview, measured standalone code-smell comparisons, TDD phase evaluations, live validation evidence, and methodology. The detailed Jev scorecard and sanitized Promptfoo view retain run metadata. Static site updates do not re-run any coding model or judge. See [Pages setup](evals/promptfoo/README.md#published-html-reports-github-pages).
 
 The eval suite uses the local promptfoo install in [`.promptfoo-tooling/`](.promptfoo-tooling/).
 
@@ -205,9 +200,7 @@ node scripts/build-eval-report.js   # updates site/data/eval-report.js for the d
 .\scripts\run-evals.ps1 -Condition both -Model claude-sonnet-4.5,gpt-5 -Repeat 3
 ```
 
-The native Promptfoo report contains every model × condition as a provider, with
-scenario-level outputs and assertion details. The static `site/` dashboard is a
-separate aggregated view.
+The native Promptfoo report contains every model × condition as a provider, with scenario-level outputs and assertion details. The legacy prototype builder writes a separate local aggregate view; those prototypes are not published by the project Pages workflow.
 
 For more detail on the eval setup, see [`evals/promptfoo/README.md`](evals/promptfoo/README.md).
 To publish results on the report site, see [`site/README.md`](site/README.md).

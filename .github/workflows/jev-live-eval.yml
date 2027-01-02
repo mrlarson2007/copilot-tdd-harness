@@ -182,12 +182,21 @@ jobs:
         shell: bash
         run: node "$GITHUB_WORKSPACE/evals/promptfoo/jev-pages.js" "$RUNNER_TEMP/jev-scores/promptfoo-jev-recorded.json" "$RUNNER_TEMP/jev-pages"
 
-      - name: Upload sanitized Pages site only
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - name: Upload sanitized report sources only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: ${{ runner.temp }}/jev-pages
+          name: jev-public-reports
+          path: |
+            ${{ runner.temp }}/jev-pages/jev.html
+            ${{ runner.temp }}/jev-pages/promptfoo.html
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
+    # Do not overlap with a static-only deployment that retains the last report.
+    concurrency:
+      group: tdd-project-pages-deployment
+      queue: max
     needs: report
     if: >-
       needs.report.result == 'success' &&
@@ -198,12 +207,37 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Acquire the shared publication lock before checking out the current
+      # default branch. Keep the original evaluated revision in the already
+      # sanitized report; a long-running eval must not restore old site assets.
+      - name: Checkout current approved site source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Download sanitized report sources only
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: jev-public-reports
+          path: ${{ runner.temp }}/jev-pages
+
+      - name: Assemble current dashboard and fresh sanitized reports
+        shell: bash
+        run: python3 "$GITHUB_WORKSPACE/scripts/build-project-pages.py" --jev-dir "$RUNNER_TEMP/jev-pages" --output "$RUNNER_TEMP/project-pages"
+
+      - name: Upload sanitized Pages site only
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: ${{ runner.temp }}/project-pages
+
       - name: Deploy evaluation reports
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
@@ -215,7 +249,9 @@ jobs:
         run: |
           {
             echo "## Published evaluation reports"
-            echo "- [Latest evaluation results](${PAGE_URL%/}/)"
+            echo "- [Project overview](${PAGE_URL%/}/)"
+            echo "- [TDD evaluation overview](${PAGE_URL%/}/tdd-evals.html)"
+            echo "- [Standalone code-smell comparisons](${PAGE_URL%/}/results.html)"
             echo "- [Jev HTML scorecard](${PAGE_URL%/}/jev.html)"
             echo "- [Promptfoo HTML report](${PAGE_URL%/}/promptfoo.html)"
             echo

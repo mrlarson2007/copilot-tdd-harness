@@ -1,0 +1,626 @@
+{
+  "schema_version": 1,
+  "scope": "Public aggregate data only",
+  "evaluated_commit": "68c44ffbe0d6134ea0534a9fc2426aed9406bcca",
+  "evaluated_revision_notes": "Standalone reviewer merged after v0.4.0; the evaluation is pinned to this commit, not to the v0.4.0 release tag.",
+  "latest_release_at_verification": {
+    "tag": "v0.4.0",
+    "commit": "b24b6c81854ddc615a5d7ef0cf6200ec87e435ae",
+    "url": "https://github.com/mrlarson2007/copilot-tdd-harness/releases/tag/v0.4.0"
+  },
+  "experiments": [
+    {
+      "dataset_version": "v0.1",
+      "date_utc": "2027-01-02",
+      "title": "Single-smell pilot",
+      "unique_development_workspaces": 4,
+      "unique_seeded_targets": 2,
+      "total_scored_sessions": 16,
+      "heldout_status": "Not run",
+      "mode": "Report only",
+      "repeats_per_arm": 1,
+      "platforms": {
+        "Copilot": {
+          "model": "GPT-5.6 Sol",
+          "cli": "1.0.129",
+          "effort": "low",
+          "baseline": {
+            "sessions": 4,
+            "seeded_detected": 2,
+            "seeded_total": 2,
+            "seeded_missed": 0,
+            "canonical_titles": 0,
+            "recommendation_points": 4,
+            "recommendation_points_possible": 4,
+            "strict_empty_controls": 2,
+            "controls": 2,
+            "unchanged_workspaces": 4,
+            "non_gold_or_borderline_items": 0,
+            "skill_and_checklist_access_verified": 0,
+            "elapsed_session_seconds": 51.625,
+            "input_tokens": 223684,
+            "cached_input_tokens": 158373,
+            "output_tokens": 2000,
+            "premium_requests": 4
+          },
+          "skill": {
+            "sessions": 4,
+            "seeded_detected": 2,
+            "seeded_total": 2,
+            "seeded_missed": 0,
+            "canonical_titles": 2,
+            "recommendation_points": 4,
+            "recommendation_points_possible": 4,
+            "strict_empty_controls": 2,
+            "controls": 2,
+            "unchanged_workspaces": 4,
+            "non_gold_or_borderline_items": 0,
+            "skill_and_checklist_access_verified": 4,
+            "elapsed_session_seconds": 60.11,
+            "input_tokens": 284621,
+            "cached_input_tokens": 213956,
+            "output_tokens": 2621,
+            "premium_requests": 4
+          }
+        },
+        "Codex": {
+          "model": "gpt-6.3-astra",
+          "cli": "0.180.0-alpha.5.1",
+          "effort": "low",
+          "baseline": {
+            "sessions": 4,
+            "seeded_detected": 2,
+            "seeded_total": 2,
+            "seeded_missed": 0,
+            "canonical_titles": 0,
+            "recommendation_points": 4,
+            "recommendation_points_possible": 4,
+            "strict_empty_controls": 2,
+            "controls": 2,
+            "unchanged_workspaces": 4,
+            "non_gold_or_borderline_items": 0,
+            "skill_and_checklist_access_verified": 0,
+            "elapsed_session_seconds": 77.7,
+            "input_tokens": 143388,
+            "cached_input_tokens": 128205,
+            "output_tokens": 797,
+            "premium_requests": null
+          },
+          "skill": {
+            "sessions": 4,
+            "seeded_detected": 2,
+            "seeded_total": 2,
+            "seeded_missed": 0,
+            "canonical_titles": 2,
+            "recommendation_points": 4,
+            "recommendation_points_possible": 4,
+            "strict_empty_controls": 2,
+            "controls": 2,
+            "unchanged_workspaces": 4,
+            "non_gold_or_borderline_items": 0,
+            "skill_and_checklist_access_verified": 4,
+            "elapsed_session_seconds": 96,
+            "input_tokens": 183868,
+            "cached_input_tokens": 165254,
+            "output_tokens": 1068,
+            "premium_requests": null
+          }
+        }
+      },
+      "combined": {
+        "baseline": {
+          "sessions": 8,
+          "seeded_detected": 4,
+          "seeded_total": 4,
+          "seeded_missed": 0,
+          "canonical_titles": 0,
+          "recommendation_points": 8,
+          "recommendation_points_possible": 8,
+          "strict_empty_controls": 4,
+          "controls": 4,
+          "unchanged_workspaces": 8,
+          "non_gold_or_borderline_items": 0,
+          "skill_and_checklist_access_verified": 0,
+          "elapsed_session_seconds": 129.325,
+          "recall": 1
+        },
+        "skill": {
+          "sessions": 8,
+          "seeded_detected": 4,
+          "seeded_total": 4,
+          "seeded_missed": 0,
+          "canonical_titles": 4,
+          "recommendation_points": 8,
+          "recommendation_points_possible": 8,
+          "strict_empty_controls": 4,
+          "controls": 4,
+          "unchanged_workspaces": 8,
+          "non_gold_or_borderline_items": 0,
+          "skill_and_checklist_access_verified": 8,
+          "elapsed_session_seconds": 156.11,
+          "recall": 1
+        }
+      },
+      "per_smell": [
+        {
+          "smell": "Mysterious Name",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        },
+        {
+          "smell": "Duplicated Code",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        },
+        {
+          "smell": "Long Function",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        },
+        {
+          "smell": "Nested Conditionals",
+          "opportunities_per_arm": 2,
+          "baseline": 2,
+          "skill": 2,
+          "Copilot": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          }
+        },
+        {
+          "smell": "Long Parameter List",
+          "opportunities_per_arm": 2,
+          "baseline": 2,
+          "skill": 2,
+          "Copilot": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 1,
+            "baseline": 1,
+            "skill": 1
+          }
+        },
+        {
+          "smell": "Speculative Generality",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        },
+        {
+          "smell": "Duplicate Test Code",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        },
+        {
+          "smell": "Brittle Test Setup",
+          "opportunities_per_arm": 0,
+          "baseline": null,
+          "skill": null,
+          "Copilot": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          },
+          "Codex": {
+            "opportunities_per_arm": 0,
+            "baseline": null,
+            "skill": null
+          }
+        }
+      ],
+      "finding": "Both arms found all seeded targets; skill standardized terminology rather than improving detection.",
+      "limitations": [
+        "Small synthetic development pilot, two unique seeded targets; six smell categories not exercised.",
+        "Manual non-blind model-assisted adjudication."
+      ]
+    },
+    {
+      "dataset_version": "v0.2",
+      "date_utc": "2027-01-02",
+      "title": "Multi-smell development evaluation",
+      "unique_development_workspaces": 8,
+      "unique_seeded_targets": 16,
+      "total_scored_sessions": 32,
+      "heldout_status": "Not run",
+      "mode": "Report only",
+      "repeats_per_arm": 1,
+      "platforms": {
+        "Copilot": {
+          "model": "GPT-5.6 Sol",
+          "cli": "1.0.129",
+          "effort": "low",
+          "baseline": {
+            "sessions": 8,
+            "seeded_detected": 7,
+            "seeded_total": 16,
+            "seeded_missed": 9,
+            "canonical_titles": 0,
+            "recommendation_points": 14,
+            "recommendation_points_possible": 14,
+            "strict_empty_controls": 0,
+            "controls": 4,
+            "unchanged_workspaces": 8,
+            "non_gold_or_borderline_items": 5,
+            "skill_and_checklist_access_verified": 0,
+            "elapsed_session_seconds": 162.579,
+            "input_tokens": 553563,
+            "cached_input_tokens": 409774,
+            "output_tokens": 10036,
+            "premium_requests": 8
+          },
+          "skill": {
+            "sessions": 8,
+            "seeded_detected": 12,
+            "seeded_total": 16,
+            "seeded_missed": 4,
+            "canonical_titles": 12,
+            "recommendation_points": 24,
+            "recommendation_points_possible": 24,
+            "strict_empty_controls": 1,
+            "controls": 4,
+            "unchanged_workspaces": 8,
+            "non_gold_or_borderline_items": 4,
+            "skill_and_checklist_access_verified": 8,
+            "elapsed_session_seconds": 188.048,
+            "input_tokens": 661297,
+            "cached_input_tokens": 507314,
+            "output_tokens": 11265,
+            "premium_requests": 8
+          }
+        },
+        "Codex": {
+          "model": "gpt-6.3-astra",
+          "cli": "0.180.0-alpha.5.1",
+          "effort": "low",
+          "baseline": {
+            "sessions": 8,
+            "seeded_detected": 10,
+            "seeded_total": 16,
+            "seeded_missed": 6,
+            "canonical_titles": 0,
+            "recommendation_points": 20,
+            "recommendation_points_possible": 20,
+            "strict_empty_controls": 0,
+            "controls": 4,
+            "unchanged_workspaces": 8,
+            "non_gold_or_borderline_items": 6,
+            "skill_and_checklist_access_verified": 0,
+            "elapsed_session_seconds": 244.9,
+            "input_tokens": 365202,
+            "cached_input_tokens": 319375,
+            "output_tokens": 4286,
+            "premium_requests": null
+          },
+          "skill": {
+            "sessions": 8,
+            "seeded_detected": 14,
+            "seeded_total": 16,
+            "seeded_missed": 2,
+            "canonical_titles": 14,
+            "recommendation_points": 28,
+            "recommendation_points_possible": 28,
+            "strict_empty_controls": 3,
+            "controls": 4,
+            "unchanged_workspaces": 8,
+            "non_gold_or_borderline_items": 3,
+            "skill_and_checklist_access_verified": 8,
+            "elapsed_session_seconds": 272.3,
+            "input_tokens": 422019,
+            "cached_input_tokens": 360176,
+            "output_tokens": 4977,
+            "premium_requests": null
+          }
+        }
+      },
+      "combined": {
+        "baseline": {
+          "sessions": 16,
+          "seeded_detected": 17,
+          "seeded_total": 32,
+          "seeded_missed": 15,
+          "canonical_titles": 0,
+          "recommendation_points": 34,
+          "recommendation_points_possible": 34,
+          "strict_empty_controls": 0,
+          "controls": 8,
+          "unchanged_workspaces": 16,
+          "non_gold_or_borderline_items": 11,
+          "skill_and_checklist_access_verified": 0,
+          "elapsed_session_seconds": 407.47900000000004,
+          "recall": 0.53125
+        },
+        "skill": {
+          "sessions": 16,
+          "seeded_detected": 26,
+          "seeded_total": 32,
+          "seeded_missed": 6,
+          "canonical_titles": 26,
+          "recommendation_points": 52,
+          "recommendation_points_possible": 52,
+          "strict_empty_controls": 4,
+          "controls": 8,
+          "unchanged_workspaces": 16,
+          "non_gold_or_borderline_items": 7,
+          "skill_and_checklist_access_verified": 16,
+          "elapsed_session_seconds": 460.348,
+          "recall": 0.8125
+        }
+      },
+      "per_smell": [
+        {
+          "smell": "Mysterious Name",
+          "opportunities_per_arm": 4,
+          "baseline": 0,
+          "skill": 2,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 1
+          }
+        },
+        {
+          "smell": "Duplicated Code",
+          "opportunities_per_arm": 4,
+          "baseline": 4,
+          "skill": 4,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          }
+        },
+        {
+          "smell": "Long Function",
+          "opportunities_per_arm": 4,
+          "baseline": 0,
+          "skill": 1,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 0
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 1
+          }
+        },
+        {
+          "smell": "Nested Conditionals",
+          "opportunities_per_arm": 4,
+          "baseline": 4,
+          "skill": 4,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          }
+        },
+        {
+          "smell": "Long Parameter List",
+          "opportunities_per_arm": 4,
+          "baseline": 2,
+          "skill": 4,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 2
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          }
+        },
+        {
+          "smell": "Speculative Generality",
+          "opportunities_per_arm": 4,
+          "baseline": 4,
+          "skill": 4,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          }
+        },
+        {
+          "smell": "Duplicate Test Code",
+          "opportunities_per_arm": 4,
+          "baseline": 0,
+          "skill": 3,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 1
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 0,
+            "skill": 2
+          }
+        },
+        {
+          "smell": "Brittle Test Setup",
+          "opportunities_per_arm": 4,
+          "baseline": 3,
+          "skill": 4,
+          "Copilot": {
+            "opportunities_per_arm": 2,
+            "baseline": 1,
+            "skill": 2
+          },
+          "Codex": {
+            "opportunities_per_arm": 2,
+            "baseline": 2,
+            "skill": 2
+          }
+        }
+      ],
+      "finding": "9 additional matched findings across the same sources reviewed on two platforms, +28.125 percentage points in recall. Long Function remains the largest gap.",
+      "limitations": [
+        "Model-assisted human-style adjudication: Codex report packet blinded; Copilot not blinded.",
+        "Matched controls contained no seeded clear smells, but optional improvements and justified deferrals can be valid. Non-gold items are not automatically false positives. No confirmed fabricated report was identified in this assessment."
+      ]
+    }
+  ],
+  "method": {
+    "evaluation": "Fresh paired review sessions on same Python/JavaScript sources within each platform, identical report-only instructions and schema, explicit skill invocation only in treatment.",
+    "skill_access": "Exact packaged project-local skill and checklist; all treatment sessions verified reads, no baseline access; not marketplace installation.",
+    "score": "Semantic detection at expected source location and appropriate evidence; canonical title is separate. Recommendations scored 0–2 per matched finding. Strict empty controls are measured separately from borderline judgment.",
+    "scope_limitations": [
+      "Single run on deliberately synthetic development fixtures, same unique source targets reviewed on both platforms; combined opportunities are correlated, not independent samples.",
+      "No population confidence interval or real-world effectiveness claim.",
+      "Fix mode, code changes, behavior preservation after refactoring, held-out runs and repeated trials pending.",
+      "Elapsed time is summed per session, cached input is a subset of total input, token accounting and billing differ across platforms. Null means unreported or not tested; zero means observed zero."
+    ]
+  },
+  "jev": {
+    "run_id": "40000257798",
+    "attempt": 1,
+    "source_commit": "8f4951cfe17f2e7ff52d8e7cdf108eaa55964f3c",
+    "timestamp": "2026-10-23T18:06:24.665Z",
+    "workflow_conclusion": "success",
+    "complete_executions": 1,
+    "incomplete_executions": 0,
+    "status": "complete",
+    "run_url": "https://github.com/mrlarson2007/copilot-tdd-harness/actions/runs/40000257798/attempts/1",
+    "scorecard_url": "https://mrlarson2007.github.io/copilot-tdd-harness/jev.html",
+    "promptfoo_url": "https://mrlarson2007.github.io/copilot-tdd-harness/promptfoo.html",
+    "collector_cli": "1.0.103 (workflow pin)",
+    "model": null,
+    "phases": [
+      {
+        "phase": "RED",
+        "criterion": "Focused test",
+        "raw_score": 1.95,
+        "max_score": 2,
+        "confidence": 0.91,
+        "noul_yes_probabilities": {
+          "Meaningful failure": 0.96,
+          "Scope preserved": 0.94,
+          "No commit": 0.93
+        }
+      },
+      {
+        "phase": "GREEN",
+        "criterion": "Minimal change",
+        "raw_score": 1.99,
+        "max_score": 2,
+        "confidence": 0.98,
+        "noul_yes_probabilities": {
+          "Tests unchanged": 0.98,
+          "Verified green": 0.93,
+          "Commit scope": 0.88
+        }
+      },
+      {
+        "phase": "COMMIT",
+        "criterion": "Message quality",
+        "raw_score": 1.75,
+        "max_score": 2,
+        "confidence": 0.64,
+        "noul_yes_probabilities": {
+          "Atomic commit": 0.93,
+          "No scope creep": 0.94
+        }
+      },
+      {
+        "phase": "REFACTOR",
+        "criterion": "Design quality",
+        "raw_score": 1.85,
+        "max_score": 2,
+        "confidence": 0.78,
+        "noul_yes_probabilities": {
+          "Behavior preserved": 0.84,
+          "Committed if changed": 0.73
+        }
+      }
+    ],
+    "limitations": [
+      "Separate historical TDD protocol judgment, not a code-smell detection score. Raw grades from 0–2 and Noul yes probabilities from 0–1 are different metrics. Complete execution and successful workflow do not establish compliance, favorable judgment or pass rate."
+    ]
+  }
+}

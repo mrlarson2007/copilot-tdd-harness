@@ -354,38 +354,47 @@ credential access is needed for the deterministic local tests.
 
 ### Published HTML reports (GitHub Pages)
 
-After a complete, successful default-branch **Jev Live Evaluation**, a fresh
-`report` job downloads only that run's `jev-scores` artifact and generates:
+The public [project evaluation website](https://mrlarson2007.github.io/copilot-tdd-harness/)
+includes the project overview, standalone code-smell comparisons, TDD phase
+overview, and the two detailed recorded results pages:
 
-- `index.html`: latest published results, report-generation time (UTC), evaluated
-  commit, and originating Actions run.
 - `jev.html`: recorded Jev scores and probabilities with expandable rubric details.
-- `promptfoo.html`: a standalone, sanitized view of the Promptfoo-recorded
-  execution results. This is a static public report, not the interactive native
-  Promptfoo viewer or a raw export; prompts and evidence are deliberately omitted.
+- `promptfoo.html`: a standalone, sanitized view of recorded Promptfoo execution
+  results; not the native interactive viewer or raw export.
 
-The `publish` job deploys only those HTML files. Its deployment URL and run
-summary link to the landing page and both reports. The repository README links
-to the same [latest-results site](https://mrlarson2007.github.io/copilot-tdd-harness/).
-These URLs always show the **latest successful publication**, not an immutable
-snapshot of an older run. Check the displayed run and commit when following an
-old Actions summary. Existing runs are not retroactively published.
+See [the project site documentation](../../site/README.md#public-project-and-evaluation-dashboard)
+for local previews and aggregate data updates.
+
+After a complete, successful default-branch **Jev Live Evaluation**, the
+`report` job still downloads only that run's scoring artifact. The existing
+strict projector emits two sanitized HTML files and retains them as a seven-day
+artifact. The queued publisher checks out the current default-branch site source
+and assembles the complete website from the public aggregates and those reports. Run metadata (timestamp, evaluated commit, originating
+Actions run) stays visible on each report. Incomplete runs cannot replace the
+last successful deployment.
+
+The independent **Public Evaluation Website** workflow updates the site's
+presentation and public aggregate files from the default branch, retaining the
+latest already public Jev and Promptfoo source. It does not run Copilot, call the
+judge, or require their secrets. Both publication paths target the same Pages
+environment and share a publication queue (up to 100 pending runs) so later static
+updates do not replace a waiting evaluation publisher. Pull requests generate
+preview artifacts without deployment.
 
 **One-time setup:** in **Settings → Pages → Build and deployment**, select
-**GitHub Actions** as the source. Configure the `github-pages` environment to
-allow deployments only from the default branch; retain any required approvals
-you want for public publication. Keep the `jev-agent` and `jev-score` protections
-and `JEV_LIVE_ENABLED` setup above. Optionally set the repository's **About →
-Website** to the latest-results URL. Merge these changes before dispatching a
-new default-branch run. The link will not work until the first successful
-deployment. Forks or renamed repositories must update the README's site URL.
+**GitHub Actions** as the source. Restrict the `github-pages` environment to the
+default branch and retain any required public publication approvals. Keep the
+existing `jev-agent`, `jev-score`, and `JEV_LIVE_ENABLED` protections. Forks and
+renamed repositories must adjust the explicit canonical Pages URL and repository
+identity in the site builder before deployment.
 
-The publication generator reads downloaded JSON as data and emits an allowlist
-of canonical rubric labels, known execution states, validated numeric judgments,
-timing/token counts, and trusted run metadata. It does not publish raw JSON,
-prompts, transcripts, judge state, errors, arbitrary response text, or service
-credentials. Generation and deployment run on fresh runners without the Copilot
-or TypeSafe secrets. The sample-data `site/` prototypes are not deployment inputs.
+The existing Jev projection still publishes only allowlisted rubric labels,
+known execution states, validated numeric judgments, timings and trusted run
+metadata. The presentation builder validates those sanitized HTML pages again
+and accepts curated public aggregate counts; neither publishes raw evidence,
+prompts, transcripts, judge state, errors, arbitrary response text, or private
+credentials. No paid eval is required simply to update the public site.
+
 Treat Pages output as public; continue using only non-sensitive public fixtures.
 
 Missing, malformed, empty, incomplete, or revision-mismatched results cannot

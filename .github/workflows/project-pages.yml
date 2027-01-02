@@ -1,0 +1,109 @@
+name: Public Evaluation Website
+
+on:
+  pull_request:
+    branches: [master, main]
+    paths:
+      - 'site/project/**'
+      - 'site/published-jev/**'
+      - 'scripts/build-project-pages.py'
+      - 'scripts/test_build_project_pages.py'
+      - 'scripts/check-project-pages-browser.js'
+      - '.github/workflows/project-pages.yml'
+      - '.github/workflows/jev-live-eval.yml'
+      - 'evals/promptfoo/jev-workflow.test.js'
+      - 'evals/promptfoo/jev-pages.js'
+      - 'evals/promptfoo/jev-pages.test.js'
+  push:
+    branches: [master, main]
+    paths:
+      - 'site/project/**'
+      - 'site/published-jev/**'
+      - 'scripts/build-project-pages.py'
+      - 'scripts/test_build_project_pages.py'
+      - 'scripts/check-project-pages-browser.js'
+      - '.github/workflows/project-pages.yml'
+      - '.github/workflows/jev-live-eval.yml'
+      - 'evals/promptfoo/jev-workflow.test.js'
+      - 'evals/promptfoo/jev-pages.js'
+      - 'evals/promptfoo/jev-pages.test.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize static-only deployments with the live Jev publisher. PR previews
+# never take the publication lock and cannot deploy.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('tdd-pages-preview-{0}', github.ref) || 'tdd-project-pages-deployment' }}
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          # Preview the PR merge revision; for deployments take the current
+          # approved source after the workflow acquires the shared lock.
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Test aggregate data, links and report boundaries
+        run: python3 -m unittest discover -s scripts -p 'test_build_project_pages.py'
+      - name: Set up Node for deterministic Jev tests
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Test Jev publication workflow and sanitized report projection
+        run: node --test evals/promptfoo/jev-workflow.test.js evals/promptfoo/jev-pages.test.js
+      - name: Build offline preview for review
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/build-project-pages.py --output "$RUNNER_TEMP/project-pages"
+      - name: Retain existing public reports and build site
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        run: python3 scripts/build-project-pages.py --preserve-live --output "$RUNNER_TEMP/project-pages"
+      - name: Upload PR preview (no deploy)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: project-pages-preview
+          path: ${{ runner.temp }}/project-pages
+          include-hidden-files: true
+      - name: Install pinned browser tooling for preview tests
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/pages-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify responsive preview and platform filtering
+        if: github.event_name == 'pull_request'
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/pages-browser/node_modules/playwright" node scripts/check-project-pages-browser.js "$RUNNER_TEMP/project-pages" "$RUNNER_TEMP/pages-screenshots"
+      - name: Upload desktop and mobile screenshots
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: project-pages-screenshots
+          path: ${{ runner.temp }}/pages-screenshots
+      - name: Upload assembled site only
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: ${{ runner.temp }}/project-pages
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy public project and evaluation pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

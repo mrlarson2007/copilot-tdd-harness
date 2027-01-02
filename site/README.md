@@ -1,4 +1,48 @@
-# Eval Report Site (Prototypes)
+# Public project and evaluation dashboard
+
+The current GitHub Pages entry point is built from `site/project/` by the
+standard-library Python generator. It includes a project overview, actual standalone
+code-smell comparisons (v0.1 and v0.2), TDD live evaluation evidence, methodology,
+and redesigned Jev and Promptfoo detail reports. It intentionally excludes sample
+prototype data.
+
+```bash
+python3 scripts/build-project-pages.py --output /tmp/tdd-pages-preview
+python3 -m unittest discover -s scripts -p 'test_build_project_pages.py'
+```
+
+Open the generated `index.html` in a browser. All charts are inline HTML/CSS;
+the platform filter works offline and the unfiltered tables remain readable
+without JavaScript. For browser regression checks, install the pinned Playwright
+version used by `.github/workflows/project-pages.yml`, then run
+`node scripts/check-project-pages-browser.js /tmp/tdd-pages-preview /tmp/tdd-pages-screenshots`.
+Pull requests upload the complete static preview and desktop/mobile screenshots
+as Actions artifacts; they never deploy.
+
+To add future measured code-smell results, update the public aggregate projection
+in `site/project/data/results.json` using verified results. Append a new
+experiment in chronological order; set the exact evaluated revision (not a
+release tag that predates it), models, counts and limitations. Reconcile combined,
+per-platform and per-category counts. Do **not** commit case identifiers, source fixtures,
+hidden labels, probes, raw agent reports, private paths, tokens/credentials, or
+holdout answers. No sample or future run results should appear as measured results.
+
+The two checked-in HTML files under `site/published-jev/` are the already
+public sanitized snapshot of Jev run 40000257798, retrieved from GitHub Pages
+on January 2, 2027 UTC. They are used for offline previews. Publication is
+different: a static-only default-branch deployment retrieves the latest already
+public sanitized source from the same Pages host, validates its markup and
+matching run metadata, then safely serializes the allowlisted markup and adds the dashboard. It fails closed if the report
+cannot be safely retained. Future complete Jev runs generate fresh evidence
+pages and assemble the same dashboard alongside them. Both publish paths use a
+shared deployment concurrency group with a queue of up to 100 pending deployments
+(and a seven-day sanitized Jev artifact for recovery). They check out the current default-branch site
+source under that lock; the original evaluated revision stays in report metadata.
+This prevents a long-running evaluation from reverting newer dashboard content; no model or judge is called by the
+static-only workflow.
+
+
+## Legacy evaluation report prototypes
 
 Static pages that present the harness eval results to visitors. There is no
 build step: open `site/index.html` in a browser, or serve the `site/` folder
@@ -15,15 +59,9 @@ sample data, comparison metrics, or builder. See the
 [Jev workflow documentation](../evals/promptfoo/README.md#safe-manual-github-actions-setup).
 GitHub Actions does not render these interactive HTML prototypes in the Summary.
 
-The live evaluation now publishes a **separate, real-results site** at
-[Latest evaluation results](https://mrlarson2007.github.io/copilot-tdd-harness/).
-It contains the Jev HTML scorecard and a sanitized standalone Promptfoo report,
-not these sample-data prototypes. See
-[Pages setup and publication behavior](../evals/promptfoo/README.md#published-html-reports-github-pages).
-The workflow generates its publication from recorded results in a temporary
-directory; it does not deploy or overwrite `site/`.
+The project Pages deployment above does not include these sample-data prototypes. Use them only as local views of Promptfoo benchmark matrix results.
 
-## Prototypes
+### Prototypes
 
 | Prototype | Path | Idea |
 | --- | --- | --- |
@@ -34,7 +72,7 @@ directory; it does not deploy or overwrite `site/`.
 All three use the same data file (`data/eval-report.js`) and the same helpers
 (`assets/report.js`, `assets/base.css`).
 
-## Data contract
+### Prototype data contract
 
 `data/eval-report.js` sets `window.EVAL_REPORT`. The data is loaded with a
 script tag instead of `fetch`, so the pages also work when opened from
@@ -53,7 +91,7 @@ script tag instead of `fetch`, so the pages also work when opened from
 Pass rates are pooled as passes ÷ trials. The "overall score" is the
 unweighted mean of the per-metric pass rates.
 
-## Putting real results on the dashboard
+### Putting real results on the prototype dashboards
 
 You need the Copilot CLI (`copilot`) installed and signed in, plus Go and .NET
 for the fixtures.
