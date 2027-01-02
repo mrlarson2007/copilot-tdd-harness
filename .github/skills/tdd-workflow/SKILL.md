@@ -20,6 +20,27 @@ This skill assumes a concrete target behavior has already been chosen by the
 user or by `tdd-planning`. It governs execution discipline; it does not decide
 which feature slice to implement next.
 
+## Standalone Entry
+
+Apply this section only when the user invokes this skill directly (for example
+`$tdd-workflow` in Codex). Skip it when the `tdd` agent or `tdd-cycle-runner`
+already supplies the chosen behavior.
+
+1. Plan or clarify the request with `../tdd-planning/SKILL.md` until one
+   behavior is chosen.
+2. Read `.github/instructions/tdd-patterns.instructions.md` and the
+   `.github/tdd-harness/` pattern files in the working project. If any are
+   missing, run `../tdd-setup/SKILL.md` and get its confirmation before
+   anything is written. Project-specific naming and test-runner conventions
+   take precedence over the bundled defaults.
+3. Act as the single agent and run `../tdd-cycle-runner/SKILL.md` for one
+   cycle by default, or repeat cycles until the requested feature is complete
+   when the user asks. Verify with the project's real test commands.
+4. Follow the rules below: commit immediately after GREEN, then commit
+   verified refactoring separately after the code-smell checklist.
+5. Preserve unrelated edits, stage only files for the current behavior, and do
+   not push.
+
 
 ## Core Rules (Distilled)
 
@@ -35,11 +56,14 @@ which feature slice to implement next.
 9. **Commit immediately after GREEN** — test + production code together in one commit.
 10. **Commit again after REFACTOR** — if any refactoring was done, commit the cleaned-up code before starting the next RED cycle. Never carry uncommitted refactoring into the next cycle.
 
-## Required Test Naming
+## Test Naming and Discovery
 
-All newly added tests should follow:
-
-`WhenCondition_ShouldExpectedOutcome`
+Follow the project's test naming conventions and the test runner's discovery
+requirements first. For example, Go test functions must begin with `Test`
+and reside in a `*_test.go` file. If there is no project-specific convention
+and the runner accepts it, use the fallback `WhenCondition_ShouldExpectedOutcome`.
+Verify that the new test was discovered and actually ran before accepting RED;
+a command returning success with zero matching tests is not verification.
 
 Examples:
 - `WhenInputIsNull_ShouldThrowValidationError`
@@ -92,7 +116,8 @@ Minimal GREEN examples:
 ## Quick Self-Check Before Handoff
 
 - Did I add exactly one test for exactly one behavior?
-- Is the test named `WhenCondition_ShouldExpectedOutcome`?
+- Does the test follow the project and runner conventions (or the fallback),
+  and did the intended test actually run?
 - Did I cover an edge case first when applicable?
 - Is GREEN implementation minimal and only for current test?
 - Did I run VERIFY after the last edit and get the expected result?

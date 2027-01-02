@@ -1,0 +1,20 @@
+{
+  "name": "copilot-tdd-harness",
+  "interface": {
+    "displayName": "Copilot TDD Harness"
+  },
+  "plugins": [
+    {
+      "name": "copilot-tdd-harness",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
