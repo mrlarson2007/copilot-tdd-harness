@@ -1,7 +1,8 @@
 # Copilot TDD Harness
 
 This repository packages an opt-in workflow for strict test-driven development
-with GitHub Copilot and OpenAI Codex. Install the same portable skill bundle
+with GitHub Copilot and OpenAI Codex, plus an independent code-smell review
+skill. Install the same portable skill bundle
 through either self-hosted marketplace, or use the manual Copilot project installers.
 The plugin's [`tdd` agent](plugin/com.github.copilot/agents/tdd.agent.md) runs the bundled phase
 skills in one agent; no separate phase agents are required.
@@ -10,7 +11,8 @@ skills in one agent; no separate phase agents are required.
 
 - A single `tdd` agent that enforces RED -> GREEN -> COMMIT -> REFACTOR
   discipline.
-- Ten skills, including requirements planning, project setup, and verification.
+- Eleven skills, including standalone code-smell review, requirements planning,
+  project setup, and verification.
 - Setup and evaluation scripts for tailoring and validating the harness.
 - Promptfoo-based evals for scoring protocol fidelity, clarification behavior,
   and commit discipline against disposable fixture repositories.
@@ -22,7 +24,7 @@ skills in one agent; no separate phase agents are required.
   projects by the installer.
 - [`scripts/`](scripts/) contains install and eval helper scripts.
 - [`plugin/`](plugin/) is the complete, checked-in Agent Plugins 1.0 install root:
-  `plugin.json`, ten immediate `skills/` subdirectories, the Copilot-specific
+  `plugin.json`, eleven immediate `skills/` subdirectories, the Copilot-specific
   `com.github.copilot/agents/tdd.agent.md`, and `LICENSE`. The marketplace points
   here, so installation and external review never require a build.
 - [`evals/`](evals/) contains promptfoo configs, assertions, fixtures, and run
@@ -53,12 +55,17 @@ copilot plugin list
 
 In your target project, start a new Copilot session:
 
-1. Use `/skills list` to verify the ten harness skills are available.
+1. Use `/skills list` to verify the eleven harness skills are available.
 2. Ask Copilot to run the `tdd-setup` skill. Review and confirm the proposed
    configuration before it writes anything.
 3. Use `/agent` to select `tdd`, then request one cycle or ask it to continue
    through your feature. Alternatively, explicitly request the `tdd-workflow`
    skill. Installing the plugin alone does not activate the workflow.
+
+For an independent review, explicitly ask for `code-smell-review` and specify
+the files or scope. It reports possible smells and refactorings without editing
+by default. Ask it to apply selected refactorings only when you want changes;
+no TDD setup or cycle is required.
 
 Setup writes only to the **working project**:
 
@@ -110,7 +117,9 @@ find them). Installing never opts you
 into TDD: all workflow and phase skills set
 `allow_implicit_invocation: false` in `agents/openai.yaml`, so they run only when
 explicitly invoked. By default the workflow runs one cycle; ask it to continue
-until the feature is complete. See [Codex validation](docs/codex-validation.md)
+until the feature is complete. For independent review, select
+`copilot-tdd-harness:code-smell-review` (or ask for a code-smell review) and
+provide a scope; request selected fixes explicitly. See [Codex validation](docs/codex-validation.md)
 for the installation and live-cycle smoke test results.
 
 ### Manual project installation
@@ -131,7 +140,7 @@ Then, in the target project:
 1. Run the `tdd-setup` skill to generate
    `.github/instructions/tdd-patterns.instructions.md`.
 2. Switch to the `tdd` agent when you want Copilot to execute a strict TDD
-   cycle.
+   cycle. Alternatively, ask for `code-smell-review` independently without setup.
 
 ## Running Evals
 
@@ -257,13 +266,13 @@ node --test scripts/*.test.js
 CI also runs the official [`@microsoft/vally-cli`](https://www.npmjs.com/package/@microsoft/vally-cli)
 `0.20.0` tool's `vally lint plugin` and lints the isolated artifact. Locally,
 install that pinned version in a tooling prefix outside package contents, then
-run `vally lint .github/skills` and `vally lint plugin`. All ten authored and
+run `vally lint .github/skills` and `vally lint plugin`. All eleven authored and
 packaged skills pass its spec-compliance and
 valid-reference checks. This is static validation, not model-backed evaluation.
 
 The plugin tests run an isolated local-marketplace CLI smoke test when `copilot`
 is on PATH. Set `COPILOT_PLUGIN_TEST_CLI` to an absolute executable path if needed.
-They check discovery of all ten skills, a version update, uninstall, and
+They check discovery of all eleven skills, a version update, uninstall, and
 preservation of project patterns and existing manual skills. They also check
 both manual installers when their shells are available.
 
@@ -308,7 +317,7 @@ marketplace/plugin is not already registered, and clean up only what you added.
 In that case, omit the `COPILOT_HOME` override consistently for installation,
 the session, and cleanup. Do not copy credentials into the fixture or evidence.
 
-- Start `COPILOT_HOME="$CHECK/copilot" copilot`, verify the ten plugin skills,
+- Start `COPILOT_HOME="$CHECK/copilot" copilot`, verify the eleven plugin skills,
   select the installed `tdd` agent, and request `tdd-setup`. Confirm it writes
   nothing before approval; approve the fixture's `go test ./...` configuration.
   Verify outputs are project-owned `.github/instructions/` and
