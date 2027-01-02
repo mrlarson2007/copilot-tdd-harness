@@ -60,6 +60,20 @@ class ProjectPagesTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pages.build(out)
 
+    def test_homepage_explains_purpose_and_surfaces_meaningful_results(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            out = Path(temporary)/"preview"
+            pages.build(out)
+            homepage = (out/"index.html").read_text()
+            for expected in ("Why I built this", "Progressive disclosure",
+                             "Verification and agent hooks", "Refactoring with intent",
+                             "Verified TDD cycles", "17/32", "26/32",
+                             'href="results.html"', 'href="tdd-evals.html"',
+                             'href="#install"', 'id="install"'):
+                self.assertIn(expected, homepage)
+            self.assertNotIn("recorded Jev execution", homepage)
+            self.assertIn("My original design explored lifecycle hooks", homepage)
+
     def test_public_projection_refuses_script_and_external_links(self):
         source=(pages.ARCHIVE/"jev.html").read_text()
         for addition in ['<script>alert(1)</script>', '<img src="https://invalid.example/leak">', '<a href="https://invalid.example">external</a>', '<p onclick="alert(1)">click</p>', '<meta http-equiv="refresh" content="0;url=evil">', '<svg onload="alert(1)"></svg>']:

@@ -8,3 +8,5 @@ main{min-height:70vh}.hero{padding:64px 0 52px;display:grid;grid-template-column
 
 /* Prevent incidental long identifiers and code from widening mobile pages. */
 .card,.hero-panel{min-width:0}.legacy-report p,.legacy-report td,.legacy-report th,.fine{overflow-wrap:anywhere}.nav{min-width:0}@media(max-width:600px){.bar-row{grid-template-columns:82px minmax(0,1fr) 88px}}
+
+.hero-panel .panel-link{display:inline-block;color:#74e1ca;font-weight:700;margin-top:7px}.hero-panel .panel-link:hover{color:#fff}.hero-panel .panel-foot strong{color:#f5fafb}@media print{.hero-panel .panel-link,.hero-panel .panel-foot strong{color:var(--teal)}}
